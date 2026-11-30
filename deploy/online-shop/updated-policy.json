@@ -2,7 +2,18 @@
   "version": 1,
   "target": "dev",
   "pipeline": "catalog-dev",
-  "accepted_release": null,
+  "accepted_release": {
+    "binding": "sdp-dev-v1",
+    "project": "sdp-gcp",
+    "configuration_revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+    "build_id": "db26d84e-326d-4d22-ac27-f7ae0c12818f",
+    "release_set_id": "sha256:268e53dbbc57aa1d463c8c1c62da2655b0df77bfe6e668e3ee5183a2640ac52b",
+    "manifest_digest": "sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+    "signing_build_id": "952b38ac-3ba8-41b9-bac1-257951306cce",
+    "candidate_generation": "1796057961442446",
+    "candidate_transport_sha256": "sha256:199f393038a244c743bf5d40f7437ded66e27a2c542e718e2f624cfca44c1dcd",
+    "occurrence": "projects/sdp-gcp/occurrences/771e43ea-34ee-4957-9166-56c2fed1f167"
+  },
   "collector": {
     "version": "0.164.0",
     "upstream_repository": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib",

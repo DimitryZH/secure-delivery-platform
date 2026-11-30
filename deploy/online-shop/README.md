@@ -1,5 +1,11 @@
+> Updated catalog artifact production and trust verification completed at SDP
+> `bf68bad63ec28f927e9ff0a35174b8fe797716a8`. The acceptance policy is proposed for
+> review; use the actual merged acceptance SHA and fresh accepted-chain checks
+> before subsequent production. See [sanitized catalog acceptance](../../cloudbuild/online-shop/updated-catalog-acceptance.json).
+> No runtime, deployment or live rollback acceptance is established.
+
 > Updated-workload offline preparation selects AML `12ca7759918d5ceb1f6afb89ce200f4b3a434fa6`
-> / `workloads/trail-supply`. Its accepted catalog is pending in
+> / `workloads/trail-supply`. Its verified catalog acceptance is proposed for review in
 > [updated-policy.json](updated-policy.json). Previous catalog/evidence and recovery
 > bindings remain in [policy.json](policy.json); records below preserve their original
 > executions. See [source adoption](../../cloudbuild/online-shop/README.md#source-revision-activation)
@@ -11,7 +17,7 @@ Active workload: **Online Shop**. Sample-service is retired; any sample preserva
 
 The active target and accepted catalog are governed by the [reviewed binding and stage gates](../../cloudbuild/online-shop/README.md#reviewed-environment-binding-and-stage-gates). Recorded live results below belong to their original immutable configuration; they do not establish acceptance for another binding.
 
-The proposed active catalog acceptance records the independently verified build and separate signer in [policy.json](policy.json), bound to `sdp-dev-v1`. Its original producing configuration and held candidate generation are preserved; no historical candidate or attestation is retargeted. Collector acceptance remains pending (`collector_occurrence: null`), so this declaration does not establish full-release or deployment readiness. The new deployment-policy trust-file gate and live accepted-chain verification must run from the actual merged main revision after review; feature-branch checks do not bypass that gate.
+**Historical catalog adoption checkpoint:** The proposed catalog acceptance recorded the independently verified build and separate signer in [policy.json](policy.json), bound to `sdp-dev-v1`. Its original producing configuration and held candidate generation are preserved; no historical candidate or attestation is retargeted. Collector acceptance remains pending (`collector_occurrence: null`), so this declaration does not establish full-release or deployment readiness. The new deployment-policy trust-file gate and live accepted-chain verification must run from the actual merged main revision after review; feature-branch checks do not bypass that gate.
 
 [Complete application implementation (#100)](complete-README.md) has a separate versioned profile, Redis decision and review-only validation.
 

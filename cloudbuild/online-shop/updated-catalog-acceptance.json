@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "scope": "updated catalog artifact production and trust acceptance only",
+  "configuration_revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+  "source": {
+    "repository": "https://github.com/DimitryZH/application-modernization-lab",
+    "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+  },
+  "workload_path": "workloads/trail-supply",
+  "platform": "linux/amd64",
+  "accepted_release": {
+    "binding": "sdp-dev-v1",
+    "project": "sdp-gcp",
+    "configuration_revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+    "build_id": "db26d84e-326d-4d22-ac27-f7ae0c12818f",
+    "release_set_id": "sha256:268e53dbbc57aa1d463c8c1c62da2655b0df77bfe6e668e3ee5183a2640ac52b",
+    "manifest_digest": "sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+    "signing_build_id": "952b38ac-3ba8-41b9-bac1-257951306cce",
+    "candidate_generation": "1796057961442446",
+    "candidate_transport_sha256": "sha256:199f393038a244c743bf5d40f7437ded66e27a2c542e718e2f624cfca44c1dcd",
+    "occurrence": "projects/sdp-gcp/occurrences/771e43ea-34ee-4957-9166-56c2fed1f167"
+  },
+  "plan": {
+    "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+    "inputs_sha256": "sha256:3dd861e217d179bc3c10f53e7d5ab578d304b02afd7979d82c42a17584981d88",
+    "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+    "sha256": "sha256:2e9da701d2623b73758806f213938fb126a917bf1b8e0d46ec01cc1a7d816264",
+    "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+  },
+  "config_digest": "sha256:8e48ea494d280217805c73cf38670e9573af90601c25d53c929b6f3935ab1688",
+  "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com",
+  "build_status": "SUCCESS",
+  "signing_status": "SUCCESS",
+  "independent_verification": "passed",
+  "signature_validation": "VERIFIED",
+  "candidate_protection": {
+    "uri": "gs://sdp-gcp-attestation-source/online-shop/catalog-v1/bf68bad63ec28f927e9ff0a35174b8fe797716a8/db26d84e-326d-4d22-ac27-f7ae0c12818f/candidate.json#1796057961442446",
+    "generation": "1796057961442446",
+    "sha256": "sha256:199f393038a244c743bf5d40f7437ded66e27a2c542e718e2f624cfca44c1dcd",
+    "size": 1993,
+    "temporaryHold": true
+  },
+  "native_source_provenance": "Cloud Build resolved Git source is SDP configuration; AML association is established by reviewed materialization/build steps and verified plan/input hashes.",
+  "limits": [
+    "No application runtime acceptance",
+    "No deployment eligibility or live rollback eligibility established",
+    "No remaining application builds or supporting-artifact changes",
+    "GKE workers paused"
+  ],
+  "previous_release_evidence": "Preserved unchanged",
+  "native_resolved_git_source": {
+    "revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+    "url": "https://github.com/DimitryZH/secure-delivery-platform.git"
+  },
+  "build_finish_time": "2026-11-30T16:58:08.841156Z",
+  "signing_finish_time": "2026-11-30T17:01:11.805108Z",
+  "build_request_sha256": "sha256:58ef6476978139e67385d103abbaabe179613f5f6bedd959f3e75ea8d6f9ddf6",
+  "signing_request_sha256": "sha256:340025d2677d6c927ba66e3f8727b26dbc22c8c86ee97f42ae704294718b03cf",
+  "previous_release_manifests_verified": 11,
+  "paused_worker_mig_target_sizes": [
+    0,
+    0
+  ]
+}
