@@ -47,6 +47,18 @@ test('partial network or HTTP failure always cleans local session without retry'
   }
 });
 
+test('updated empty-cart template remains compatible with the previous release', async () => {
+  const updated = {status: 200, body: 'Your shopping cart is empty. Find something for your next adventure.'};
+  for (const template of [cart, updated]) {
+    const f = fixture([home, detail, template]);
+    await runJourney(f);
+    assert.equal(f.calls.length, 3);
+    assert.equal(f.messages.at(-1).redis_writes, 0);
+  }
+  const f = fixture([home, detail, {status: 200, body: 'Your cart is taking a breather.'}]);
+  await assert.rejects(runJourney(f), /shop_cart_failed/);
+});
+
 test('invalid catalog, nonempty cart and expired budget fail closed', async () => {
   for (const [responses, count] of [
     [[{status: 200, body: '<a href="https://foreign.invalid/product/id">bad</a>'}], 1],

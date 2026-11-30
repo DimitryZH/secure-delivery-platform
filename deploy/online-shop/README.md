@@ -1,8 +1,9 @@
-> Catalog acceptance for AML `67b6cd85ae01c698bbf86904d953d5145b7b5820` is
-> proposed with [verified immutable references](../../cloudbuild/online-shop/catalog-acceptance-validation.json).
-> The accepted-chain deployment trust gate remains pending review/merge and a
-> fresh check at actual merged main. Older catalog IDs below remain historical.
-> No complete release or live deployment is established by this update.
+> Updated-workload offline preparation selects AML `12ca7759918d5ceb1f6afb89ce200f4b3a434fa6`
+> / `workloads/trail-supply`. Its accepted catalog is pending in
+> [updated-policy.json](updated-policy.json). Previous catalog/evidence and recovery
+> bindings remain in [policy.json](policy.json); records below preserve their original
+> executions. See [source adoption](../../cloudbuild/online-shop/README.md#source-revision-activation)
+> and [previous-release compatibility](complete-README.md#previous-release-compatibility).
 
 # Catalog deployment in dev
 
@@ -165,7 +166,7 @@ plus nonzero functional application metrics. Empty views and config presence fai
 The following proposal was separately applied from the merged configuration above:
 8 creates, 2 updates and import of the existing default pool, without Terraform
 delete/replace. GKE internally recreated the node through surge; sample-service
-experienced approximately 43–49 seconds of sampled HTTP 503 and recovered in all
+experienced approximately 43â€“49 seconds of sampled HTTP 503 and recovered in all
 three environments. Fresh post-apply readback confirmed workload pool, metadata
 server, scoped Collector grants/exclusion and dev-only pipeline. Historical plan
 and pre-apply observations below remain distinct from that completed apply.
@@ -197,7 +198,7 @@ This allowance is not a sample limit or performance claim: inspect actual usage,
 node pressure, quotas, affinity and constraints again before rollout. Recheck after
 the metadata server is enabled; Terraform defaults are not live capacity evidence.
 
-## Subsequent live acceptance — separately authorized
+## Subsequent live acceptance â€” separately authorized
 
 Prerequisites: review/merge, fresh read-only confirmation of the already applied
 infrastructure, verified Collector publisher provenance, exact mirror and bounded

@@ -14,10 +14,14 @@ r = w.r
 class AcceptedCatalogTests(unittest.TestCase):
     def test_policy_preserves_verified_producer_original_transport_and_signer(self):
         evidence = r.read(ROOT / 'cloudbuild/online-shop/catalog-acceptance-validation.json')
-        accepted = w.accepted_catalog()
-        self.assertEqual(accepted, evidence['accepted_release'])
+        retained = r.read(ROOT / 'deploy/online-shop/policy.json')['accepted_release']
+        accepted = evidence['accepted_release']
+        self.assertEqual({k: retained[k] for k in accepted}, accepted)
+        with self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
+            w.accepted_catalog()
         self.assertEqual(accepted['configuration_revision'], evidence['configuration_revision'])
-        self.assertEqual(evidence['source_revision'], r.REVISION)
+        self.assertEqual(evidence['source_revision'], '67b6cd85ae01c698bbf86904d953d5145b7b5820')
+        self.assertNotEqual(evidence['source_revision'], r.REVISION)
         self.assertEqual(evidence['producing_build']['id'], accepted['build_id'])
         self.assertEqual(evidence['signing_build']['id'], accepted['signing_build_id'])
         self.assertEqual(evidence['verification']['signature_validation'], 'VERIFIED')
@@ -35,7 +39,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         self.assertNotEqual(request['serviceAccount'], r.policy()['producer'])
 
     def test_missing_or_mixed_acceptance_still_fails_closed(self):
-        document = w.policy()
+        document = r.read(ROOT / 'deploy/online-shop/policy.json')
         for field, bad in [('candidate_generation', True), ('candidate_generation', 1.0),
                            ('candidate_generation', '0'), ('candidate_transport_sha256', 'unknown'),
                            ('binding', 'foreign-binding'), ('project', 'foreign-project'),

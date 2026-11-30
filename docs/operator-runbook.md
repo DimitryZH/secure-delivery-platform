@@ -76,7 +76,13 @@ An alert authorizes no rollback or infrastructure mutation.
 
 ## Manual release rejection and rollback
 
-The sequence is release review → reject → stop further progression → identify rollback need → review rollback candidate → separate authorization → rollback execution → post-rollback validation. Rejection is a review record; rollback is a distinct cloud mutation. Neither an alert nor a reject outcome executes recovery.
+The sequence is release review â†’ reject â†’ stop further progression â†’ identify rollback need â†’ review rollback candidate â†’ separate authorization â†’ rollback execution â†’ post-rollback validation. Rejection is a review record; rollback is a distinct cloud mutation. Neither an alert nor a reject outcome executes recovery.
+
+The updated workload uses the active source contracts. To inspect or prepare the
+retained previous complete release, use the [previous-release compatibility entry
+point](../deploy/online-shop/complete-README.md#previous-release-compatibility).
+Its pinned reviewed toolchain preserves the original identities and guards; it
+does not establish fresh rollback eligibility or execute a rollback.
 
 ### Record rejection and stop progression
 

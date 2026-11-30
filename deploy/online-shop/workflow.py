@@ -25,14 +25,15 @@ support = module("collector_adoption", ROOT / "cloudbuild/online-shop/collector.
 sample = module("sample_preflight", ROOT / "deploy/clouddeploy/release-preflight.py")
 require = r.require
 MAX_AGE, MARGIN = sample.MAX_AGE, sample.PROTECTION_MARGIN
-TRUST_FILES = (*r.TRUSTED_FILES, "deploy/online-shop/workflow.py", "deploy/online-shop/policy.json",
+TRUST_FILES = (*r.TRUSTED_FILES, "deploy/online-shop/workflow.py", "deploy/online-shop/policy.json", "deploy/online-shop/updated-policy.json",
+               "deploy/online-shop/catalog-expectations-v1.json",
                "deploy/online-shop/collector.json", "deploy/online-shop/skaffold.yaml", "deploy/online-shop/acceptance.py",
                "deploy/clouddeploy/release-preflight.py", "deploy/deploy-release.py", "cloudbuild/scripts/verify-release-metadata.py",
                "cloudbuild/online-shop/collector.py", "cloudbuild/online-shop/collector-tools.json")
 
 
 def policy():
-    q = r.read(HERE / "policy.json")
+    q = r.read(HERE / "updated-policy.json")
     require(type(q.get("version")) is int and q["version"] == 1, "invalid_deployment_policy_version")
     require(q.get("binding") == r.binding()["id"], "deployment_binding_mismatch")
     require(q.get("target") == "dev" and q.get("pipeline") == "catalog-dev", "deployment_target_mismatch")

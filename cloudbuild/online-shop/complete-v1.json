@@ -18,13 +18,14 @@
   "candidate_version": 2,
   "catalog_reuse": "exact accepted catalog-v1 build, candidate generation, independent verification and occurrence; no republish or reattestation",
   "contracts_sha256": {
-    "build.contract.json": "sha256:2a78958157874a90b8ac633def1f337449b7f5c73beaf6e46bde05b388f6995b",
-    "build_plan.py": "sha256:f7341c26c21432af7deb334447c6d3262781bea61f827ed26e210a69bf784f01",
-    "docs/RUNTIME.md": "sha256:406f094da6a50ad1752d9ad66b6a50fb1acf801eb3e1874c50066ced1a4aa303",
-    "docs/TELEMETRY.md": "sha256:dbb5dea78539fadb5d40a4436277579aaf67e9f26bda1c84ced7372d98d1c0e7",
-    "images.lock.json": "sha256:6e5ccb029dc0aaa2c9fa8322139b406b814865a7e31b06df0103b0b8d8539f0c",
+    "build.contract.json": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+    "build_plan.py": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+    "docs/RUNTIME.md": "sha256:6b477150ae2d4113f5aa9981a82fa8c8f7ce1fa07896720fcf0cdab277fa8a48",
+    "docs/TELEMETRY.md": "sha256:dd5686b84447d25db7c137476567f860ee05c08dabc1064f3602cb3cb039fbe4",
+    "images.lock.json": "sha256:2bda256149e5a7bc82422a7a6e6eb835a803c9a602142815376a2e09f57edf50",
     "kubernetes/online-shop.yaml": "sha256:2f02fc2f04463274453e7cb20ae27d49506b7971ea00750e0099e99566d418ed",
-    "redis.runtime.json": "sha256:12324ccfae81d46eaead0f17f7fa2453e9b293fd647382252b60bcd2a0e41682"
+    "redis.runtime.json": "sha256:12324ccfae81d46eaead0f17f7fa2453e9b293fd647382252b60bcd2a0e41682",
+    "source-lineage.json": "sha256:9285c34e8048d0350da6ad11a85e1773b8639e09320ce417e1c2ffab48d77aea"
   },
   "id": "complete-shop-v1",
   "platform": "linux/amd64",
@@ -45,8 +46,8 @@
   ],
   "source": {
     "repository": "https://github.com/DimitryZH/application-modernization-lab",
-    "revision": "67b6cd85ae01c698bbf86904d953d5145b7b5820",
-    "workload_path": "workloads/online-shop"
+    "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6",
+    "workload_path": "workloads/trail-supply"
   },
   "supporting_images": [
     "collector"
