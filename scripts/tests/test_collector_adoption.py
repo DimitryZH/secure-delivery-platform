@@ -123,7 +123,7 @@ class CollectorTests(unittest.TestCase):
             with patch.object(c.r, 'read', side_effect=lambda path: policy if Path(path).name=='policy.json' else original(path)):
                 self.assertEqual(c.policy(), expected)
         self.assertEqual(expected["manifest_digest"], "sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee")
-        self.assertEqual(document["collector_occurrence"], "projects/" + c.r.policy()["project"] + "/occurrences/9a8dedba-fd25-467a-b90f-4d6069bc41d0")
+        self.assertEqual(document["collector_occurrence"], "projects/" + c.r.policy()["project"] + "/occurrences/1d3e5f04-4d2e-47ef-a41d-7f9b18af2388")
 
     def test_policy_rejects_alternate_repository_mirror_publisher_and_version_types(self):
         original = c.r.read

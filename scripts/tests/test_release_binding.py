@@ -29,12 +29,12 @@ class BindingTests(unittest.TestCase):
         b, p = r.binding(), r.policy()
         self.assertEqual((b["project"], b["project_number"]), ("sdp-gcp", "738317279206"))
         self.assertNotEqual(p["producer"], p["signer"])
-        accepted = w.accepted_catalog()
-        self.assertEqual((accepted['binding'], accepted['project']), (b['id'], b['project']))
+        with self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
+            w.accepted_catalog()
         pending = copy.deepcopy(w.policy()); pending['accepted_release'] = None
         with patch.object(w, 'policy', return_value=pending), self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
             w.accepted_catalog()
-        self.assertEqual(w.collector_occurrence(), "projects/" + p["project"] + "/occurrences/9a8dedba-fd25-467a-b90f-4d6069bc41d0")
+        self.assertEqual(w.collector_occurrence(), r.read(ROOT / "deploy/online-shop/policy.json")["collector_occurrence"])
         request = r.build_request(p, "c" * 40, {"components": [{"inputs": []}]})
         self.assertEqual(request["serviceAccount"], p["producer"])
         schema = r.read(ROOT / "cloudbuild/online-shop/candidate-v1.schema.json")

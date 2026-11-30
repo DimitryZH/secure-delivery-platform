@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "target": "dev",
+  "pipeline": "catalog-dev",
+  "accepted_release": null,
+  "collector": {
+    "version": "0.164.0",
+    "upstream_repository": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib",
+    "index_digest": "sha256:340c9ca6a36617084c6661bdc4f0fe92b7cda5a805d61673ec8db375fddc522b",
+    "manifest_digest": "sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+    "config_digest": "sha256:28ebddf51f59e38ac800c9f91120726cfb312af377da8908807e0b566a82b017",
+    "platform": "linux/amd64",
+    "mirror_image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+    "certificate_identity": "https://github.com/open-telemetry/opentelemetry-collector-releases/.github/workflows/base-release.yaml@refs/tags/v0.164.0",
+    "certificate_oidc_issuer": "https://token.actions.githubusercontent.com"
+  },
+  "binding": "sdp-dev-v1",
+  "collector_occurrence": "projects/sdp-gcp/occurrences/1d3e5f04-4d2e-47ef-a41d-7f9b18af2388"
+}

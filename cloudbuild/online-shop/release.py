@@ -22,12 +22,15 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 SDP = "https://github.com/DimitryZH/secure-delivery-platform"
 AML = "https://github.com/DimitryZH/application-modernization-lab"
-REVISION = "67b6cd85ae01c698bbf86904d953d5145b7b5820"
+REVISION = "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
 COMPONENT = "productcatalogservice"
-WORKLOAD = "workloads/online-shop"
+WORKLOAD = "workloads/trail-supply"
+PLANNER_SHA = "a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade"
+CONTRACT_SHA = "f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6"
 CONTEXT = "src/" + COMPONENT
 SCRIPT = "cloudbuild/online-shop/release.py"
-TRUSTED_FILES = (SCRIPT, "cloudbuild/online-shop/catalog-v1.json",
+TRUSTED_FILES = (SCRIPT, "cloudbuild/online-shop/previous-release.py",
+                 "cloudbuild/online-shop/previous-release-v1.json", "cloudbuild/online-shop/catalog-v1.json",
                  "cloudbuild/online-shop/candidate-v1.schema.json", "deploy/environments.json", "deploy/release-binding.json", "cloudbuild/scripts/attest-release.py")
 PROFILE = {"version": 1, "id": "catalog-v1", "application": "online-shop",
            "repository": AML, "revision": REVISION, "platform": "linux/amd64",
@@ -96,6 +99,9 @@ class Source:
     def plan(self):
         # Execute only the explicitly reviewed immutable AML planner, never a
         # candidate-provided helper or working-tree copy. It reads Git objects.
+        require(self.revision == REVISION, "wrong_aml_revision")
+        require(sha(self.blob(WORKLOAD + "/build_plan.py")) == PLANNER_SHA
+                and sha(self.blob(WORKLOAD + "/build.contract.json")) == CONTRACT_SHA, "aml_contract_hash_mismatch")
         module = types.ModuleType("pinned_aml_planner")
         code = self.blob(WORKLOAD + "/build_plan.py")
         exec(compile(code, "<immutable AML build_plan.py>", "exec"), module.__dict__)

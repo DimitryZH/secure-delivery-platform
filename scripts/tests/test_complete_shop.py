@@ -55,7 +55,8 @@ class RecoveryBindingCompatibilityTests(unittest.TestCase):
         for name in ('deploy/online-shop/workflow.py', 'cloudbuild/online-shop/complete.py'):
             original = subprocess.check_output(['git', 'show', '66b636f074ac9270a5b2617d27d3261ce0ec1872:' + name], cwd=ROOT)
             current = (ROOT/name).read_bytes()
-            self.assertTrue(w.recovery_verifier_compatible(name, current, original))
+            # Source adoption is deliberately incompatible on the active path.
+            self.assertFalse(w.recovery_verifier_compatible(name, current, original))
             self.assertFalse(w.recovery_verifier_compatible(name, current + b'\n# unrelated change\n', original))
 
 class CleanupScopeTests(unittest.TestCase):
@@ -80,12 +81,15 @@ class HistoricalProducerCompatibilityTests(unittest.TestCase):
         # Keep the shared helper under test live so its compatibility check still
         # compares real historical Git bytes with the implementation under test.
         source = w.c.r.Source(ROOT, self.DEPLOYMENT)
+        historical_files = tuple(w.c.r.read(ROOT / 'cloudbuild/online-shop/previous-release-v1.json')['files'])
+        historical_files = tuple(name for name in historical_files if name not in w.DEPLOYMENT_FILES)
         recorded = {ROOT / name: source.blob(name)
-                    for name in (*w.DEPLOYMENT_FILES, *w.c.TRUST_FILES) if name != self.HELPER}
+                    for name in (*w.DEPLOYMENT_FILES, *historical_files) if name != self.HELPER}
         read_bytes, read = Path.read_bytes, w.c.r.read
         historical_profile = json.loads(source.blob('cloudbuild/online-shop/catalog-v1.json'))
         historical_complete_sha = w.c.r.sha(source.blob('cloudbuild/online-shop/complete-v1.json'))
         for gate in (
+            patch.object(w.c, 'TRUST_FILES', historical_files),
             patch.object(w.c.r, 'PROFILE', historical_profile),
             patch.object(w.c.legacy.r, 'PROFILE', historical_profile),
             patch.object(w.c, 'PROFILE_SHA', historical_complete_sha),
@@ -353,7 +357,11 @@ class CompleteTests(unittest.TestCase):
                 state['requests'].append(request.full_url)
                 if '/setCurrency' in request.full_url:
                     state['jar'].set_cookie(http.cookiejar.Cookie(0,'shop_currency','EUR',None,False,'shop.runtimeplatforms.dev',False,False,'/',True,True,None,True,None,None,{}))
-                body='Your order is complete! Tracking # 11111111-2222-3333-4444-555555555555' if '/cart/checkout' in request.full_url else 'Your shopping cart is empty! /product/ABC ABC Quantity: 2'
+                body='Adventure, confirmed. Confirmation # Simulated tracking # 11111111-2222-3333-4444-555555555555' if '/cart/checkout' in request.full_url else 'Your shopping cart is empty. Find something for your next adventure. Summit 45L Backpack Quantity: 2 ' + ' '.join('/product/'+p['id'] for p in a.c.r.read(a.HERE/'catalog-expectations-v1.json')['products'])
+                if state.get('old_confirmation') and '/cart/checkout' in request.full_url:
+                    body='Your order is complete! Tracking # 11111111-2222-3333-4444-555555555555'
+                if state.get('stale_product'):
+                    body=body.replace('Summit 45L Backpack','Sunglasses')
                 return Response(body)
         def opener(*handlers):
             state['jar']=next(h.cookiejar for h in handlers if isinstance(h,a.urllib.request.HTTPCookieProcessor))
@@ -364,6 +372,12 @@ class CompleteTests(unittest.TestCase):
             self.assertEqual(result['journey'],'passed');self.assertLessEqual(result['requests'],20)
             session=next(x for x in state['jar'] if x.name=='shop_session-id')
             self.assertTrue(session.secure);self.assertEqual(session.domain,'shop.runtimeplatforms.dev')
+            for flag,reason in (('old_confirmation','checkout_confirmation_missing'),('stale_product','product_details_missing')):
+                state[flag]=True
+                with self.assertRaisesRegex(ValueError,reason):
+                    a.journey('https://shop.runtimeplatforms.dev',Path(tmp)/flag,endpoint=True)
+                state[flag]=False
+                self.assertTrue(state['requests'][-1].endswith('/cart/empty'))
             for origin in ('http://shop.runtimeplatforms.dev','https://foreign.invalid','https://shop.runtimeplatforms.dev.evil','https://shop.runtimeplatforms.dev:443','https://user@shop.runtimeplatforms.dev'):
                 with self.assertRaises(ValueError):a.journey(origin,Path(tmp)/'invalid',endpoint=True)
             with self.assertRaises(ValueError):a.journey('https://shop.runtimeplatforms.dev',Path(tmp)/'legacy')
@@ -462,6 +476,9 @@ class CompleteTests(unittest.TestCase):
                     self.assertIn(name, w.DEPLOYMENT_FILES)
                 if name in w.DEPLOYMENT_CODE:raise AssertionError('producer must not require old deployment executables')
                 raw=(ROOT/name).read_bytes().replace(b'\r\n',b'\n')
+                if name==bad_file and name=='deploy/online-shop/policy.json':
+                    altered=json.loads(raw);altered['unapproved_field']=True
+                    return release.r.canonical(altered)
                 return raw+b'changed' if name==bad_file else raw
         @contextmanager
         def fetched(repository,revision):
@@ -1240,7 +1257,7 @@ class CompleteTests(unittest.TestCase):
                 self.send_response(200)
                 if self.path=='/setCurrency':self.send_header('Set-Cookie','shop_currency=EUR; Path=/')
                 self.end_headers()
-                body='Your order is complete! Tracking # 11111111-2222-3333-4444-555555555555' if self.path=='/cart/checkout' else 'Your shopping cart is empty! /product/ABC ABC Quantity: 2'
+                body='Adventure, confirmed. Confirmation # Simulated tracking # 11111111-2222-3333-4444-555555555555' if self.path=='/cart/checkout' else 'Your shopping cart is empty. Find something for your next adventure. Summit 45L Backpack Quantity: 2 ' + ' '.join('/product/'+p['id'] for p in a.c.r.read(a.HERE/'catalog-expectations-v1.json')['products'])
                 self.wfile.write(body.encode())
         server=http.server.ThreadingHTTPServer(('127.0.0.1',8080),Handler)
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()

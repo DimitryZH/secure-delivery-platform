@@ -142,9 +142,36 @@ def signals(snapshot, record, since):
     return {"signals": "passed", "native_trace_linkage": True, "linked_logs": len(linked), "functional_metric_series": len(found)}
 
 
+def catalog(snapshot, record):
+    """Check source-derived product data; this is not artifact trust or live health."""
+    expected = w.r.read(HERE / "catalog-expectations-v1.json")
+    require(expected["revision"] == w.r.REVISION and expected["workload_path"] == w.r.WORKLOAD,
+            "catalog_expectations_source_mismatch")
+    require(record["source"] == {"repository": w.r.AML, "revision": w.r.REVISION},
+            "catalog_candidate_source_mismatch")
+    products = snapshot.get("products")
+    require(type(products) is list and len(products) == len(expected["products"]) == 9,
+            "catalog_product_membership")
+    normalized = []
+    for product in products:
+        product = json.loads(json.dumps(product))
+        price = product.get("priceUsd", {})
+        units = price.get("units")
+        require(type(units) is int or (type(units) is str and re.fullmatch(r"[0-9]+", units)),
+                "catalog_price_units")
+        price["units"] = int(units)
+        price.setdefault("nanos", 0)  # Protobuf JSON may omit a zero-valued int32.
+        require(type(price["nanos"]) is int, "catalog_price_nanos")
+        normalized.append(product)
+    require(w.r.canonical(sorted(normalized, key=lambda p: p["id"])) ==
+            w.r.canonical(sorted(expected["products"], key=lambda p: p["id"])),
+            "catalog_source_data_mismatch")
+    return {"catalog": "passed", "products": 9, "source_revision": w.r.REVISION}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("check", choices=("capacity", "runtime", "signals"))
+    parser.add_argument("check", choices=("capacity", "runtime", "signals", "catalog"))
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--candidate")
     parser.add_argument("--deployment-revision")
@@ -152,12 +179,13 @@ def main():
     args = parser.parse_args()
     try:
         record = None
-        if args.check in ("runtime", "signals"):
+        if args.check in ("runtime", "signals", "catalog"):
             record = w.r.read(args.candidate)
             w.candidate_policy(record)
         value = w.r.read(args.snapshot)
         if args.check == "capacity": result = capacity(value["nodes"], value["pods"])
         elif args.check == "runtime": result = runtime(value, record, args.deployment_revision)
+        elif args.check == "catalog": result = catalog(value, record)
         else: result = signals(value, record, args.since)
         print(json.dumps(result))
         return 3 if result.get("capacity_ready") is False else 0

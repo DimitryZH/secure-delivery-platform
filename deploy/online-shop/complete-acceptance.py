@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 import http.cookiejar
+import html
 import importlib.util
 import json
 from pathlib import Path
@@ -255,8 +256,13 @@ def journey(base, output, *, endpoint=False):
             "cleanup_target":CLEANUP_TARGET,"cleanup_endpoint":CLEANUP_ENDPOINT}),encoding="utf-8")
     save_session()  # Preserve ownership/scope before the first request, including failed journeys.
     try:
-        home=request("/");products=re.findall(r'/product/([A-Za-z0-9_-]+)',home);require(products,"browse_products_missing")
-        product=products[0];require(product in request("/product/"+product),"product_details_missing")
+        expected=c.r.read(HERE/"catalog-expectations-v1.json")
+        require(expected["revision"]==c.r.REVISION and expected["workload_path"]==c.r.WORKLOAD,"catalog_expectations_source_mismatch")
+        home=request("/");products=re.findall(r'/product/([A-Za-z0-9_-]+)',home)
+        require(set(products)=={p["id"] for p in expected["products"]},"browse_products_missing")
+        selected=expected["products"][0];product=selected["id"]
+        detail=html.unescape(request("/product/"+product))
+        require(product in detail and selected["name"] in detail,"product_details_missing")
         request("/setCurrency",{"currency_code":"EUR"})
         require(any(x.name=="shop_currency" and x.value=="EUR" for x in jar),"currency_selection_not_retained")
         request("/cart",{"product_id":product,"quantity":"1"})
@@ -266,8 +272,9 @@ def journey(base, output, *, endpoint=False):
         order=request("/cart/checkout",{"email":"issue100@example.invalid","street_address":"1 Test Street","zip_code":"94043","city":"Test City",
             "state":"CA","country":"United States","credit_card_number":"4111111111111111","credit_card_expiration_month":"12",
             "credit_card_expiration_year":str(datetime.now(timezone.utc).year+2),"credit_card_cvv":"123"})
-        require("Your order is complete!" in order and "Tracking #" in order and re.search(r"[0-9a-f]{8}-[0-9a-f-]{27,}",order),"checkout_confirmation_missing")
-        require("Your shopping cart is empty!" in request("/cart"),"post_checkout_cart_not_empty")
+        require("Adventure, confirmed." in order and "Confirmation #" in order and "Simulated tracking #" in order
+                and re.search(r"[0-9a-f]{8}-[0-9a-f-]{27,}",order),"checkout_confirmation_missing")
+        require("Your shopping cart is empty. Find something for your next adventure." in request("/cart"),"post_checkout_cart_not_empty")
         completed=True
         result={"journey":"passed","browse_details_currency_cart_checkout_confirmation":True,"trace_id":trace,"since":since,
             "synthetic_session":session,"cleanup":"Cart cleared; exact Redis session key still requires scoped DEL per documented AML semantics."}

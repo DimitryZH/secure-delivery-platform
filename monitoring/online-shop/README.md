@@ -9,6 +9,16 @@ historical backend to provision these resources.
 
 The #115 configuration provisions a public HTTPS uptime check, a Cloud Monitoring synthetic monitor and email alerts for the accepted dev Online Shop. The existing [dashboard and native correlation procedure](../dashboards/online-shop-dev/README.md) supplies diagnosis. Read-only results and validation limits are in [validation.json](validation.json). The [incident runbook](incident-runbook.md) defines the separately authorized failure exercise.
 
+## Updated-workload source compatibility
+
+The checked-in synthetic source accepts the two exact reviewed empty-cart interfaces
+for the retained and updated workloads. The three-read journey, root hostname,
+service endpoints, trace propagation, isolated session and zero Redis-write cleanup
+are preserved. This source preparation does not change deployed monitor resources
+or prove a live monitor update. Before a later workload rollout, review and deploy
+compatible monitoring source separately; use the [delivery adoption contract](../../deploy/online-shop/complete-README.md#active-source-adoption)
+for the updated catalog/checkout assertions and scoped test-data cleanup.
+
 ## Observations and thresholds
 
 On 2026-11-07 the project had no uptime checks, synthetic monitor configurations or notification channels. The existing sample-service availability policy was enabled with no channels. Cloud Functions API was disabled, so its API returned HTTP 403 and its function inventory could not be inspected. A valid-TLS read-only request to `https://shop.runtimeplatforms.dev/_healthz` returned HTTP 200 and `ok`.

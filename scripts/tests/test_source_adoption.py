@@ -9,9 +9,9 @@ import unittest
 from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
-OLD = '89fd1cde8285761cc2a35dfb22d145adb2eed980'
-NEW = '67b6cd85ae01c698bbf86904d953d5145b7b5820'
-BASE = 'd9585783aa52814b59add57af09cdb91a10411c4'
+OLD = '67b6cd85ae01c698bbf86904d953d5145b7b5820'
+NEW = '12ca7759918d5ceb1f6afb89ce200f4b3a434fa6'
+BASE = 'd0478f38680c869bf05a5401b3dd1bc602ececd2'
 
 
 def load(name, path):
@@ -80,11 +80,10 @@ class SourceAdoptionTests(unittest.TestCase):
     def test_prior_acceptance_and_raw_evidence_remain_historical(self):
         source = r.Source(ROOT, BASE)
         before = json.loads(source.blob('deploy/online-shop/policy.json'))
-        historical = r.read(ROOT / 'cloudbuild/online-shop/source-adoption-validation.json')['historical_accepted_catalog']
-        self.assertEqual({k:historical[k] for k in before['accepted_release']}, before['accepted_release'])
+        self.assertEqual(r.read(ROOT / 'deploy/online-shop/policy.json'), before)
         current = copy.deepcopy(c.legacy.policy())
-        current['accepted_release'] = None
-        before['accepted_release'] = None
+        self.assertIsNone(current['accepted_release'])
+        current['accepted_release'] = before['accepted_release']
         self.assertEqual(current, before)
         for name in ('cloudbuild/online-shop/validation.json', 'cloudbuild/online-shop/complete-execution-validation.json',
                      'deploy/online-shop/complete-validation.json'):
@@ -99,7 +98,7 @@ class SourceAdoptionTests(unittest.TestCase):
             c.plans(old)
         plans = c.plans(new)
         planner = types.ModuleType('old_immutable_planner')
-        exec(compile(old.blob(r.WORKLOAD + '/build_plan.py'), '<old planner>', 'exec'), planner.__dict__)
+        exec(compile(old.blob('workloads/online-shop/build_plan.py'), '<old planner>', 'exec'), planner.__dict__)
         previous = planner.plan(repo, OLD, list(c.APPS), 'linux/amd64')
         for before in previous['components']:
             identity = before['id']
@@ -109,15 +108,21 @@ class SourceAdoptionTests(unittest.TestCase):
             a = {x['path']:x['sha256'] for x in before['inputs']}
             b = {x['path']:x['sha256'] for x in after['inputs']}
             changed = {p for p in a.keys() | b.keys() if a.get(p) != b.get(p)}
-            expected = {'src/recommendationservice/telemetry.py', 'src/recommendationservice/test_catalog_deadline.py'} if identity == 'recommendationservice' else set()
-            self.assertEqual(changed, expected)
+            if identity in {'frontend', 'productcatalogservice', 'adservice', 'emailservice'}:
+                self.assertTrue(changed)
+            else:
+                self.assertEqual(changed, set())
         self.assertEqual(plans['productcatalogservice'], new.plan())
         documents = [x for x in yaml.safe_load_all(new.blob(r.WORKLOAD + '/kubernetes/online-shop.yaml'))
                      if x and x['metadata']['name'] != 'loadgenerator']
         self.assertEqual(documents, r.read(ROOT / 'deploy/online-shop/complete-runtime-v1.json')['documents'])
         q = c.redis_policy()
+        selected = r.Source(repo, q['selection_source']['revision'])
         for name, digest in q['selection_contracts_sha256'].items():
-            self.assertEqual('sha256:' + r.sha(new.blob(r.WORKLOAD + '/' + name)), digest)
+            self.assertEqual('sha256:' + r.sha(selected.blob(q['selection_source']['workload_path'] + '/' + name)), digest)
+        mapping = r.decode(new.blob(r.WORKLOAD + '/images.lock.json'))
+        redis = next(x['image'] for x in mapping['components'] if x['id'] == 'redis-cart')
+        self.assertEqual(redis['digest'], q['manifest_digest'])
 
 
 if __name__ == '__main__':

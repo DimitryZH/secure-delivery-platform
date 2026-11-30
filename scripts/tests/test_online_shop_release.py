@@ -496,9 +496,13 @@ class ReviewBoundaryTest(unittest.TestCase):
             with patch.object(r, "ROOT", work), patch.object(r, "HERE", work / "cloudbuild/online-shop"), \
                     patch.object(r, "SDP", str(root / "canonical")):
                 self.assertEqual(r.reviewed_configuration(reviewed)["region"], "us-central1")
+                for name in (r.SCRIPT, "cloudbuild/online-shop/previous-release.py", "cloudbuild/online-shop/previous-release-v1.json"):
+                    original = (work / name).read_bytes()
+                    (work / name).write_text("# unreviewed modification\n")
+                    with self.subTest(name=name), self.assertRaisesRegex(ValueError, "unreviewed_execution_files"):
+                        r.reviewed_configuration(reviewed)
+                    (work / name).write_bytes(original)
                 (work / r.SCRIPT).write_text("# unreviewed modification\n")
-                with self.assertRaisesRegex(ValueError, "unreviewed_execution_files"):
-                    r.reviewed_configuration(reviewed)
                 r.command(["git", "-C", str(work), "add", "--", r.SCRIPT])
                 r.command(["git", "-C", str(work), "commit", "-m", "test: unmerged configuration"])
                 feature = r.command(["git", "-C", str(work), "rev-parse", "HEAD"]).decode().strip()

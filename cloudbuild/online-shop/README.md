@@ -13,7 +13,7 @@ No deployment, rendering, preflight, Redis, Collector or telemetry infrastructur
 
 [release-binding.json](../../deploy/release-binding.json) is the reviewed target contract. The executable policy cross-checks it against [environments.json](../../deploy/environments.json), including project number, registry, distinct build/signing identities, deployment identity and fixed KMS/attestor/note/storage names. Both files and the candidate schema participate in immutable main-ancestry/trust-file checks. There is no candidate-selected environment or private policy override. Local CLI execution must explicitly set `CLOUDSDK_CORE_ACCOUNT`, `CLOUDSDK_CORE_PROJECT` and the approved `CLOUDSDK_ACTIVE_CONFIG_NAME`; select the intended installed SDK configuration without changing another configuration. Signing requests explicitly select the attestation account and project inside their reviewed step. Never rely on an unrelated active CLI configuration.
 
-Catalog production is the bootstrap release path: request/build, authoritative candidate creation, independent verification and separate signing do not require a previously accepted catalog. In contrast, complete-shop builds and verification require a reviewed `accepted_release` in [deployment policy](../../deploy/online-shop/policy.json). It is initially `null`. After successful independent verification/signature readback, review the actual binding/project, producing configuration, build/signing IDs, release-set ID, manifest digest, original candidate generation/hash and exact occurrence before filling it. Do not invent missing evidence. Collector deployment similarly requires its independently verified `collector_occurrence`; it is initially `null`. These fields are acceptance decisions, not runtime CLI inputs.
+Catalog production is the bootstrap release path: request/build, authoritative candidate creation, independent verification and separate signing do not require a previously accepted catalog. In contrast, complete-shop builds and verification require a reviewed `accepted_release` in [updated deployment policy](../../deploy/online-shop/updated-policy.json). It is initially `null`. After successful independent verification/signature readback, review the actual binding/project, producing configuration, build/signing IDs, release-set ID, manifest digest, original candidate generation/hash and exact occurrence before filling it. Do not invent missing evidence. Collector reuse requires fresh independent content, publisher and occurrence/signature verification; the existing occurrence is retained. These fields are acceptance decisions, not runtime CLI inputs.
 
 Historical validation remains evidence for its recorded project, URI and source revisions only. To interpret an older release, use its original immutable configuration and contract from Git; do not substitute active project names into a historical candidate, generation, signing request or attestation. The current validator rejects such mixtures even if candidate identity is recomputed. Historical successful runs below do not establish health or trust in the active binding.
 
@@ -34,38 +34,41 @@ Retain accepted candidates for current and rollback releases. Release a hold onl
 
 ## Source revision activation
 
-The active AML source is `67b6cd85ae01c698bbf86904d953d5145b7b5820`, including
-[AML PR #28](https://github.com/DimitryZH/application-modernization-lab/pull/28).
-The complete comparison from the preceding pin also includes Redis PR #27.
-See [source-adoption validation](source-adoption-validation.json).
+The active AML source is `12ca7759918d5ceb1f6afb89ce200f4b3a434fa6`, workload
+`workloads/trail-supply`. The planner, build contract, application inputs and frozen
+runtime/document hashes come from that same immutable revision. Operational service
+IDs, `online-shop` telemetry, `ONLINE_SHOP_*`, registry naming and routing remain unchanged.
+The catalog planner's code/contract hashes are checked before execution; complete
+planning additionally checks the frozen source contracts, including source lineage.
 
-The proposed `accepted_release` now records a real catalog at this source after
-independent verification, create-only candidate publication, generation-specific
-temporary hold, separate signing and occurrence/signature readback. See the
-[catalog acceptance record](catalog-acceptance-validation.json) for exact immutable
-references. Producing configuration and original candidate generation are retained;
-a later deployment revision cannot replace them. The feature-branch policy still
-requires review/merge and a fresh accepted-chain check using the actual merged main
-revision. This post-merge gate is pending, not bypassed by the live signer result.
+This is offline adoption of an updated application workload. Its catalog acceptance
+is **pending**: `accepted_release` in the updated policy remains `null`. Catalog
+build → independent verification → signing → reviewed accepted catalog must precede
+the other nine application builds → complete verification → signing. No build,
+publication, signing or deployment is established by this preparation.
 
-Catalog production remains independent of acceptance; complete production and
-deployment fail closed when acceptance is missing. No placeholder build IDs,
-digests, generations or signatures authorize the next stage. The preceding catalog
-remains historical evidence in the source-adoption validation record and Git.
+All ten application images must be rebuilt. Every plan, build request and registry
+config label binds the selected `SOURCE_REVISION`; unchanged COPY inputs do not make
+an older revision-labelled image reusable. Loadgenerator remains excluded.
 
-The existing contract requires all ten application images to bind the active
-`SOURCE_REVISION` through their plans, build arguments and registry config labels.
-Only recommendation COPY-expanded input bytes changed, but the other nine old
-images do not satisfy the new immutable revision. No reuse exception is added.
-The catalog build/signing stage is complete; its proposed acceptance must merge
-and pass fresh verification before separately authorized nine complete-flow builds. Redis and
-Collector retain their own pinned policies and require fresh proof before reuse.
+Redis and Collector have separate pinned identities. Reuse requires fresh Redis
+source/index/platform/config/content equality across the approved publication chain
+and both mirrors, and fresh Collector publisher/content/mirror and attestation
+verification. Existing valid occurrences are inspected and reused; no unnecessary
+rebuild, mirror copy or signing is required. AML inherited locks/runtime image
+references are contract inputs, not accepted SDP release artifacts.
+
+Previous source/catalog acceptance records remain historical at their original
+identities. The previous policy and recovery references remain in
+[policy.json](../../deploy/online-shop/policy.json); they do not accept the new
+catalog. Use the [retained-release entry point](../../deploy/online-shop/complete-README.md#previous-release-compatibility)
+for the previous complete release rather than relaxing active shared-file guards.
 
 ## Contract and identity
 
 [`catalog-v1.json`](catalog-v1.json) is the environment-independent allowed profile:
 exactly `productcatalogservice`, `linux/amd64`, canonical AML repository at
-`67b6cd85ae01c698bbf86904d953d5145b7b5820`. The executable policy additionally
+`12ca7759918d5ceb1f6afb89ce200f4b3a434fa6`. The executable policy additionally
 requires that exact profile; supplying a different JSON profile is not authorization.
 Changing membership or the approved source requires a reviewed policy/version change.
 

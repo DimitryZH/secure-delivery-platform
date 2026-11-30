@@ -86,7 +86,10 @@ async function runJourney({logger, executionId, traceId, monitorVersion, get = g
     if (!detail.includes(product[1])) throw new Error('product_identity_missing');
     step = 'cart';
     const cart = await page('/cart');
-    if (!cart.includes('Your shopping cart is empty!')) throw new Error('isolated_cart_not_empty');
+    // Both reviewed workload templates: the monitor must survive update/rollback.
+    const empty = cart.includes('Your shopping cart is empty!') ||
+      cart.includes('Your shopping cart is empty. Find something for your next adventure.');
+    if (!empty) throw new Error('isolated_cart_not_empty');
     logger.info('synthetic.journey.passed', {...attribution, requests, duration_ms: now() - started});
   } catch (error) {
     logger.error('synthetic.journey.failed', {...attribution, step, requests});

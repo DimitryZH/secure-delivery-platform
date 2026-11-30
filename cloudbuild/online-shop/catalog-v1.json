@@ -3,7 +3,7 @@
   "id": "catalog-v1",
   "application": "online-shop",
   "repository": "https://github.com/DimitryZH/application-modernization-lab",
-  "revision": "67b6cd85ae01c698bbf86904d953d5145b7b5820",
+  "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6",
   "platform": "linux/amd64",
   "required_components": [
     "productcatalogservice"

@@ -16,28 +16,71 @@ Collector exporter project/resource attribution must match the active binding. C
 
 ## Active source adoption
 
-The active application source pin is now
-`67b6cd85ae01c698bbf86904d953d5145b7b5820`. This includes the recommendation
-deadline fix and the intermediate Redis contract changes; the selected Redis
-7.4.12 dependency policy already matches those changes and remains unchanged.
-The extracted runtime contract is bound to the new YAML hash, with the existing
-loadgenerator exclusion. Rendering still substitutes only verified registry
-images, retains resource/security settings, and keeps the endpoint toggle and
-39/45-resource inventories.
+The active source is `12ca7759918d5ceb1f6afb89ce200f4b3a434fa6` under
+`workloads/trail-supply`. Frozen hashes and the extracted runtime contract come
+from Git objects at that revision. Existing service identities, resources, endpoint
+mode and exact 39/45-resource inventories are preserved; loadgenerator is excluded.
+Inherited AML image references are replaced only by independently verified SDP artifacts.
 
-[Source-adoption validation](../../cloudbuild/online-shop/source-adoption-validation.json)
-records why the existing immutable contracts require ten application rebuilds,
-including a new catalog acceptance before the nine complete-flow builds. Current
-catalog acceptance is proposed with real references in the
-[catalog acceptance record](../../cloudbuild/online-shop/catalog-acceptance-validation.json).
-Its merged-main accepted-chain gate remains pending. The other nine application
-builds, a new complete candidate and complete signing have not run; prepare,
-runtime/signals and full delivery must not treat historical artifacts as this
-new-source complete release. Prior candidates, artifact trust
-and rollout evidence remain historical at their original revisions; they do not
-become candidates for this source by recomputing an identity. No new artifact IDs
-are assigned by this change. Use the original immutable tooling to interpret a
-retained historical release.
+The new catalog acceptance in [updated-policy.json](updated-policy.json) is pending.
+All ten application images require the new `SOURCE_REVISION`: catalog build,
+independent verification, separate signing and accepted catalog first, then nine
+application builds and complete verification/signing. The [creation contract](../../cloudbuild/online-shop/README.md#source-revision-activation)
+defines supporting-artifact reuse and review boundaries. Prior acceptance records
+remain historical; they do not establish a release of the updated source.
+
+The [catalog expectations](catalog-expectations-v1.json) are derived from the pinned
+`products.json`; `acceptance.py catalog` checks all nine IDs and their source data,
+including prices. The complete journey checks the updated product, quantity,
+confirmation and empty-cart interfaces. Cart/session protobuf compatibility does
+not preserve product meaning or prices: the same IDs resolve against the selected
+catalog after update or rollback. Use new isolated sessions and exact owned-key
+Redis cleanup; do not reuse persisted carts as acceptance evidence, flush shared
+Redis or introduce a data migration.
+
+## Previous release compatibility
+
+The active toolchain deliberately rejects prior source/profile combinations.
+[previous-release.py](../../cloudbuild/online-shop/previous-release.py) is the
+separate entry point for the retained complete release
+`sha256:f8b585b4334eddb2a7e4962ca54bfbdbc7fb96e7751083c57d3d3924f7459f25`,
+produced by SDP `66b636f074ac9270a5b2617d27d3261ce0ec1872` from AML
+`67b6cd85ae01c698bbf86904d953d5145b7b5820` / `workloads/online-shop`.
+
+The dispatcher first verifies that exact candidate identity and its own executing
+files at the supplied immutable current canonical-main review revision. It then
+verifies main ancestry of the fixed pre-adoption snapshot
+`d0478f38680c869bf05a5401b3dd1bc602ececd2` and materializes only the
+[closed, hash-pinned file set](../../cloudbuild/online-shop/previous-release-v1.json)
+from Git objects with regular-file mode checks. Environment, release binding and
+previous policy/recovery bindings must still match. The selected program runs in
+an isolated temporary directory with Python isolation and the original candidate
+bytes; no working-tree source or caller-selected contract is executable.
+
+The original source, configuration, build/digest/release-set identities, catalog
+records, signatures and recovery bindings remain unchanged. Original independent
+verification, producing/deployment compatibility, main review, admission, protected
+source/render and preflight controls still run. There is no shared-file exception
+for adoption; later incompatible changes fail closed. A snapshot/binding change
+requires another explicit reviewed compatibility update.
+
+The closed action set supports `verify`, read-only `inspect`, `prepare`, `preflight`
+and `capacity`, `runtime`, `signals`, `verify-release`, plus guarded `journey` /
+`endpoint-journey` acceptance. Journeys retain the original fresh independent guard,
+approved origin, request budget, isolated session and scoped cleanup. It excludes
+builds, signing, publication and rollout actions. For example, after review/merge:
+
+```text
+python cloudbuild/online-shop/previous-release.py verify --review-revision <CURRENT_MERGED_SHA> --candidate <RETAINED_CANDIDATE_JSON>
+python cloudbuild/online-shop/previous-release.py prepare --review-revision <CURRENT_MERGED_SHA> --candidate <RETAINED_CANDIDATE_JSON> --clouddeploy-release <REVIEWED_RELEASE_RESOURCE> --output-dir <NEW_OUTPUT_DIRECTORY>
+```
+
+The historical snapshot is the default deployment revision for compatibility
+preparation; a different immutable deployment revision must pass the original
+byte-compatibility guards. Fresh cloud evidence, protection, authority, target
+approval and separate execution authorization are still required. Offline
+compatibility does not establish live rollback eligibility, implement the later
+failed-update/rollback exercise or authorize any cloud operation.
 
 ## Workload placement and manual resume
 
@@ -209,13 +252,13 @@ See [resume validation](resume-validation.json) for current observations and pen
 
 ## Reusing an existing trusted candidate
 
-Producing and deployment revisions have separate meanings. `--configuration-revision` on the acceptance CLI is the candidate's immutable producing SHA; `--deployment-revision` is the newly merged configuration containing the executing deployment/acceptance code. Pass both to runtime, signals, journey and capacity. Prepare/preflight take the candidate and explicit deployment revision. For the current candidate, producing SHA remains `00e925e724808ac80f1313fb85da1c6b3ec19f3f`; use merged `0c12993dccb802b47270ca2730a4e0c2005a98a6` as the deployment revision for the recorded repeat. Legacy same-revision acceptance calls retain their default; omitting the new deployment SHA after a deployment-code change still fails review.
+Producing and deployment revisions have separate meanings. `--configuration-revision` on the acceptance CLI is the candidate's immutable producing SHA; `--deployment-revision` is the newly merged configuration containing the executing deployment/acceptance code. Pass both to runtime, signals, journey and capacity. Prepare/preflight take the candidate and explicit deployment revision. For the historical recorded candidate, producing SHA remains `00e925e724808ac80f1313fb85da1c6b3ec19f3f`; use merged `0c12993dccb802b47270ca2730a4e0c2005a98a6` as the deployment revision for the recorded repeat. Legacy same-revision acceptance calls retain their default; omitting the new deployment SHA after a deployment-code change still fails review.
 
 Every executing trust file must match the reviewed canonical-main deployment revision. The producing SHA must also be a canonical-main ancestor, and all shared trust files must exactly match that producing revision. Only `deploy/online-shop/complete.py` and `complete-acceptance.py` may differ there; they are still checked against the deployment revision. Shared verification/build/signing code, profiles, Redis/Collector policy and frozen runtime/Skaffold contracts remain pinned to both revisions. Candidate identity and component source/build/digest/occurrence verification continue to use the original producing SHA. There is no unmerged-code bypass and no need to rebuild, republish, upload or re-sign this candidate for the merged deployment-only fixes. Incompatible shared trust changes fail closed.
 
 ## Reviewed-main execution and acceptance procedure
 
-The commands below describe the controlled repeat procedure. The recorded run reused the existing trusted candidate; steps 2 through 4 require separate authorization only when producing a new release. Resolve the remaining time-window blocker through review before another live acceptance attempt. Use immutable merged configuration, private output paths and checked exit status; never treat failure output as a candidate. Preserve the original catalog identity.
+The commands below preserve the historical controlled repeat procedure; for the retained release use the compatibility entry point above. The recorded run reused the existing trusted candidate; steps 2 through 4 require separate authorization only when producing a new release. Resolve the remaining time-window blocker through review before another live acceptance attempt. Use immutable merged configuration, private output paths and checked exit status; never treat failure output as a candidate. Preserve the original catalog identity.
 
 1. Reverify the merged dependency chain and existing trusted artifacts. Infrastructure changes require their own reviewed saved plan and apply authorization; the recorded capacity/exclusion plan is already applied. Reconfirm explicit project and number from the reviewed binding, us-central1, registry `<APPROVED_REGISTRY>`, existing execution accounts/permissions, required attestor/note and enabled KMS version. Do not add impersonation or broaden IAM. Fresh-read baseline samples, nodes, GKE operations, capacity and logging ownership.
 2. Run `python cloudbuild/online-shop/complete.py plan --configuration-revision <merged-sha>`; review all ten plans. For each of the nine non-catalog applications generate `request --component <id> --configuration-revision <merged-sha>`, inspect immutable source, context/arguments, producer, timeout and exact output repository. `submit` first checks matching builds; record its returned operation/build and poll the existing build to a terminal state. Never blindly retry uncertain/failed submissions. Do not build catalog. Keep a private JSON map of exactly the nine component IDs to successful build UUIDs.

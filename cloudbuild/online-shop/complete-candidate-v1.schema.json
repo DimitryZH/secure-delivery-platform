@@ -24,7 +24,7 @@
       "const": "complete-shop-v1"
     },
     "profile_sha256": {
-      "const": "sha256:c9a2e2255ad2d72a71f688964f90a6d374bfdc5eae1e44589ea9e39d7e1e6259"
+      "const": "sha256:29ff1d05d0fa6f1a34404c93bcc6c044552ea101606a290da6f89e997b27176b"
     },
     "configuration_revision": {
       "type": "string",
@@ -341,7 +341,7 @@
           "const": "https://github.com/DimitryZH/application-modernization-lab"
         },
         "revision": {
-          "const": "67b6cd85ae01c698bbf86904d953d5145b7b5820"
+          "const": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
         }
       }
     },
@@ -373,7 +373,7 @@
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "uri": {
-          "const": "git+https://github.com/DimitryZH/application-modernization-lab@67b6cd85ae01c698bbf86904d953d5145b7b5820#workloads/online-shop/build_plan.py"
+          "const": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
         }
       }
     },
