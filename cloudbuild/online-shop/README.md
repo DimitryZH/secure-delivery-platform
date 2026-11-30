@@ -1,3 +1,9 @@
+> Updated catalog artifact production and trust verification completed at SDP
+> `bf68bad63ec28f927e9ff0a35174b8fe797716a8`. The acceptance policy is proposed for
+> review; use the actual merged acceptance SHA and fresh accepted-chain checks
+> before subsequent production. See [sanitized catalog acceptance](updated-catalog-acceptance.json).
+> No runtime, deployment or live rollback acceptance is established.
+
 # Trusted catalog release creation
 
 [Complete application implementation (#100)](../../deploy/online-shop/complete-README.md) has a separate versioned profile, Redis decision and review-only validation.
@@ -13,7 +19,7 @@ No deployment, rendering, preflight, Redis, Collector or telemetry infrastructur
 
 [release-binding.json](../../deploy/release-binding.json) is the reviewed target contract. The executable policy cross-checks it against [environments.json](../../deploy/environments.json), including project number, registry, distinct build/signing identities, deployment identity and fixed KMS/attestor/note/storage names. Both files and the candidate schema participate in immutable main-ancestry/trust-file checks. There is no candidate-selected environment or private policy override. Local CLI execution must explicitly set `CLOUDSDK_CORE_ACCOUNT`, `CLOUDSDK_CORE_PROJECT` and the approved `CLOUDSDK_ACTIVE_CONFIG_NAME`; select the intended installed SDK configuration without changing another configuration. Signing requests explicitly select the attestation account and project inside their reviewed step. Never rely on an unrelated active CLI configuration.
 
-Catalog production is the bootstrap release path: request/build, authoritative candidate creation, independent verification and separate signing do not require a previously accepted catalog. In contrast, complete-shop builds and verification require a reviewed `accepted_release` in [updated deployment policy](../../deploy/online-shop/updated-policy.json). It is initially `null`. After successful independent verification/signature readback, review the actual binding/project, producing configuration, build/signing IDs, release-set ID, manifest digest, original candidate generation/hash and exact occurrence before filling it. Do not invent missing evidence. Collector reuse requires fresh independent content, publisher and occurrence/signature verification; the existing occurrence is retained. These fields are acceptance decisions, not runtime CLI inputs.
+Catalog production is the bootstrap release path: request/build, authoritative candidate creation, independent verification and separate signing do not require a previously accepted catalog. In contrast, complete-shop builds and verification require a reviewed `accepted_release` in [updated deployment policy](../../deploy/online-shop/updated-policy.json). It now records the verified updated catalog, pending acceptance PR review/merge. After successful independent verification/signature readback, review the actual binding/project, producing configuration, build/signing IDs, release-set ID, manifest digest, original candidate generation/hash and exact occurrence before filling it. Do not invent missing evidence. Collector reuse requires fresh independent content, publisher and occurrence/signature verification; the existing occurrence is retained. These fields are acceptance decisions, not runtime CLI inputs.
 
 Historical validation remains evidence for its recorded project, URI and source revisions only. To interpret an older release, use its original immutable configuration and contract from Git; do not substitute active project names into a historical candidate, generation, signing request or attestation. The current validator rejects such mixtures even if candidate identity is recomputed. Historical successful runs below do not establish health or trust in the active binding.
 
@@ -42,10 +48,9 @@ The catalog planner's code/contract hashes are checked before execution; complet
 planning additionally checks the frozen source contracts, including source lineage.
 
 This is offline adoption of an updated application workload. Its catalog acceptance
-is **pending**: `accepted_release` in the updated policy remains `null`. Catalog
-build → independent verification → signing → reviewed accepted catalog must precede
-the other nine application builds → complete verification → signing. No build,
-publication, signing or deployment is established by this preparation.
+is **proposed for review**, with actual verified references in the updated policy. Catalog
+build â†’ independent verification â†’ signing â†’ reviewed accepted catalog must precede
+the other nine application builds â†’ complete verification â†’ signing. Catalog production, protected evidence and signing are recorded; deployment is not established.
 
 All ten application images must be rebuilt. Every plan, build request and registry
 config label binds the selected `SOURCE_REVISION`; unchanged COPY inputs do not make

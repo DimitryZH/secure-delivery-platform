@@ -29,8 +29,7 @@ class BindingTests(unittest.TestCase):
         b, p = r.binding(), r.policy()
         self.assertEqual((b["project"], b["project_number"]), ("sdp-gcp", "738317279206"))
         self.assertNotEqual(p["producer"], p["signer"])
-        with self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
-            w.accepted_catalog()
+        self.assertEqual(w.accepted_catalog()['binding'], b['id'])
         pending = copy.deepcopy(w.policy()); pending['accepted_release'] = None
         with patch.object(w, 'policy', return_value=pending), self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
             w.accepted_catalog()

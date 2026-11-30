@@ -82,7 +82,7 @@ class SourceAdoptionTests(unittest.TestCase):
         before = json.loads(source.blob('deploy/online-shop/policy.json'))
         self.assertEqual(r.read(ROOT / 'deploy/online-shop/policy.json'), before)
         current = copy.deepcopy(c.legacy.policy())
-        self.assertIsNone(current['accepted_release'])
+        self.assertEqual(current['accepted_release'], r.read(ROOT / 'cloudbuild/online-shop/updated-catalog-acceptance.json')['accepted_release'])
         current['accepted_release'] = before['accepted_release']
         self.assertEqual(current, before)
         for name in ('cloudbuild/online-shop/validation.json', 'cloudbuild/online-shop/complete-execution-validation.json',

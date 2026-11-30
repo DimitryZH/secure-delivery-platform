@@ -17,8 +17,7 @@ class AcceptedCatalogTests(unittest.TestCase):
         retained = r.read(ROOT / 'deploy/online-shop/policy.json')['accepted_release']
         accepted = evidence['accepted_release']
         self.assertEqual({k: retained[k] for k in accepted}, accepted)
-        with self.assertRaisesRegex(ValueError, 'accepted_catalog_pending'):
-            w.accepted_catalog()
+        self.assertNotEqual(w.accepted_catalog()['release_set_id'], accepted['release_set_id'])
         self.assertEqual(accepted['configuration_revision'], evidence['configuration_revision'])
         self.assertEqual(evidence['source_revision'], '67b6cd85ae01c698bbf86904d953d5145b7b5820')
         self.assertNotEqual(evidence['source_revision'], r.REVISION)

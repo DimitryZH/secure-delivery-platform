@@ -1,3 +1,9 @@
+> Updated catalog artifact production and trust verification completed at SDP
+> `bf68bad63ec28f927e9ff0a35174b8fe797716a8`. The acceptance policy is proposed for
+> review; use the actual merged acceptance SHA and fresh accepted-chain checks
+> before subsequent production. See [sanitized catalog acceptance](../../cloudbuild/online-shop/updated-catalog-acceptance.json).
+> No runtime, deployment or live rollback acceptance is established.
+
 # Complete Online Shop in dev (issue #100)
 
 Active workload: **Online Shop**. Sample-service is retired; any sample preservation or health observations below are **historical evidence only**, never a prerequisite for recovery, delivery or acceptance. Existing recorded runs retain their original results.
@@ -22,7 +28,7 @@ from Git objects at that revision. Existing service identities, resources, endpo
 mode and exact 39/45-resource inventories are preserved; loadgenerator is excluded.
 Inherited AML image references are replaced only by independently verified SDP artifacts.
 
-The new catalog acceptance in [updated-policy.json](updated-policy.json) is pending.
+The new catalog acceptance in [updated-policy.json](updated-policy.json) is proposed for review with verified artifact/signature evidence.
 All ten application images require the new `SOURCE_REVISION`: catalog build,
 independent verification, separate signing and accepted catalog first, then nine
 application builds and complete verification/signing. The [creation contract](../../cloudbuild/online-shop/README.md#source-revision-activation)
