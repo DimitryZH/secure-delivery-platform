@@ -48,7 +48,8 @@ The catalog planner's code/contract hashes are checked before execution; complet
 planning additionally checks the frozen source contracts, including source lineage.
 
 This is offline adoption of an updated application workload. Its catalog acceptance
-is **proposed for review**, with actual verified references in the updated policy. Catalog
+merged in PR #147 at `2f472fe8cb10712c972d783fcfc918816cd204a9`, with verified
+references in the updated policy. Catalog
 build â†’ independent verification â†’ signing â†’ reviewed accepted catalog must precede
 the other nine application builds â†’ complete verification â†’ signing. Catalog production, protected evidence and signing are recorded; deployment is not established.
 

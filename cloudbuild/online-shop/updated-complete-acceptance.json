@@ -1,0 +1,911 @@
+{
+  "version": 1,
+  "scope": "Complete updated artifact production and trust acceptance for review; no deployment or runtime acceptance",
+  "configuration_revision": "2f472fe8cb10712c972d783fcfc918816cd204a9",
+  "source": {
+    "repository": "https://github.com/DimitryZH/application-modernization-lab",
+    "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+  },
+  "workload_path": "workloads/trail-supply",
+  "platform": "linux/amd64",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "components": [
+    {
+      "build": {
+        "id": "caaa07b7-7180-425a-8416-f2b7f198714c",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/caaa07b7-7180-425a-8416-f2b7f198714c",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:1e46b661a086c76f2cbb4a34822d0b731c122f27ef719f4e24e767d06e887af5",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+      "id": "adservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:d82ff63dbe363004bc8d322ee4882caebad6feb315018b346f2b44de5585ddb0",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:05b66d43a760800c886727eca22ae4af70e1d615935d79529124a4b722d1753f",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "d551c5d5-767a-4c8e-823c-faf55a0884d2",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/d551c5d5-767a-4c8e-823c-faf55a0884d2",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:82497a7c4552b5c18a547c80e84f1fcc4ec80566042ce9d7fd7e2b8320601689",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+      "id": "cartservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:4883d3cf3e1a73e837da4807f6ed304a185d02878157a0d821a54536910e120a",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:135c3f654c620029d93f256db589c25f28e6f8dbc9c658027e7efd142e658425",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "9130a08a-df1e-4c2d-ab23-c7b52b252e98",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/9130a08a-df1e-4c2d-ab23-c7b52b252e98",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:c9083fb7eefff3ae667509370133c9edc1d986b0a3ef089df4bbc96c9ecfc664",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+      "id": "checkoutservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:0a5eb0872efc5e28337c92180d793779219a42440bef8b51dae097969814f7c8",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:93163b26bd7dd456f879adae9aaa98451bcd82a673d29ebb90c0f55d270dfaae",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "8558f75f-cc69-4f5e-af34-09eb51296ea0",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/8558f75f-cc69-4f5e-af34-09eb51296ea0",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:5392d672745955373df3d98e5d66a0d3f3c39259485b85011796ca25ba1274c1",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+      "id": "currencyservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:b1b29a9505fd611bf3150f341921d251fd9b6cc3b7a1d605d4e730a6a9659f74",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:973ceccd9f4dec10a3d86df71fc7431007abffc08532394f208aa5a88e3f1c62",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "a922ffde-278a-4cff-855e-7dd1c290b57f",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/a922ffde-278a-4cff-855e-7dd1c290b57f",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:8ba505da0a98431f3d053e7578126c46df0abe093d613aeaa2c50672a490aa40",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+      "id": "emailservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:e00b1498f6d471758f70a3f4000012f677deb4b7e94ac6a8d5993565735937cb",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:78ccc617217fdf4c2b1cd6833fae076c058d01573473a57b4ec1fff153b6ed3b",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "a38f2092-dc45-4dc0-a14b-0770b3faade9",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/a38f2092-dc45-4dc0-a14b-0770b3faade9",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:6cf614be7cac680ea33f05d39c111a61d0771bfc6f87c4154c2762b81b59f5cd",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+      "id": "frontend",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:d8869e9a72f97b0312a95f519f3dfc7eb991eab19e16781555426469ee31caa4",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:b96be641a25b12b3654226eb305bc04e37d69e9d192d1efd08b51ecc90d61462",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "c9838ef1-53c2-4536-892e-9aba84227a45",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/c9838ef1-53c2-4536-892e-9aba84227a45",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:3ed7d417ed3b44b296953ec024d22d3ad72f0bb0905c986240671c374f3edaa8",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+      "id": "paymentservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:5b348fc1b2ee7da334e181188196c3d703498bdbd0b6f8938763ee62f956fb98",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:644bd21306c116fc737c0323af5407f5c2f88ed5c7663128a20b35f8cfc725ca",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "db26d84e-326d-4d22-ac27-f7ae0c12818f",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/db26d84e-326d-4d22-ac27-f7ae0c12818f",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:8e48ea494d280217805c73cf38670e9573af90601c25d53c929b6f3935ab1688",
+      "configuration": {
+        "path": "cloudbuild/online-shop/release.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8"
+      },
+      "digest": "sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+      "id": "productcatalogservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:3dd861e217d179bc3c10f53e7d5ab578d304b02afd7979d82c42a17584981d88",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:2e9da701d2623b73758806f213938fb126a917bf1b8e0d46ec01cc1a7d816264",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "64d3ebef-f6af-4b82-8f40-db9ed58d217c",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/64d3ebef-f6af-4b82-8f40-db9ed58d217c",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:cae74278bde29797e57489248e4a7edbd5cb1ce55d62c3df7c1dfac322bd1476",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+      "id": "recommendationservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:df1dcc1cb0a6954f44995e1865e3ab0e81f0f8c7ebaef200d26ac2bb8cd45c08",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:70fda8b19c6cae028b9b38b487ae09d2dda2e2937a7f2e64967104a4ee0f7dce",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "build": {
+        "id": "9e41ed69-2103-4d92-a77b-0de334484582",
+        "name": "projects/sdp-gcp/locations/us-central1/builds/9e41ed69-2103-4d92-a77b-0de334484582",
+        "producer": "projects/sdp-gcp/serviceAccounts/secure-delivery-build@sdp-gcp.iam.gserviceaccount.com"
+      },
+      "config_digest": "sha256:512ecc4c22302b1bf2edf9ee10d88d0a72f8749272ece36e73bc0dd66ea74586",
+      "configuration": {
+        "path": "cloudbuild/online-shop/complete.py",
+        "repository": "https://github.com/DimitryZH/secure-delivery-platform",
+        "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9"
+      },
+      "digest": "sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+      "id": "shippingservice",
+      "plan": {
+        "contract_sha256": "sha256:f73de875dc32dfa4ac2b85068877192290fc9f21cd940f6f0693f3c3127f3bc6",
+        "inputs_sha256": "sha256:835ef4b21b00f9a5ce4e3c55dd99e20a2baa6d0494799bfc9d33716464328279",
+        "planner_sha256": "sha256:a585c74ddbcbad80660b1d84ea3c076b737c3aad8e3e9db4ebf66ef46dc0bade",
+        "sha256": "sha256:158adc7c6393f0982d02b818728de7dd6bc40107b2ff1dff88b638dceabc97a6",
+        "uri": "git+https://github.com/DimitryZH/application-modernization-lab@12ca7759918d5ceb1f6afb89ce200f4b3a434fa6#workloads/trail-supply/build_plan.py"
+      },
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice",
+      "role": "application",
+      "source": {
+        "repository": "https://github.com/DimitryZH/application-modernization-lab",
+        "revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+      }
+    },
+    {
+      "admission_decision": "requires_verified_official_canonical_registry_chain",
+      "build": {
+        "build_type": "https://mobyproject.org/buildkit@v1",
+        "builder_id": "https://github.com/docker-library",
+        "id": "yfknsyfxvj00lki3zrdos7mff",
+        "kind": "index_bound_buildkit_provenance",
+        "statement_digest": "sha256:b5e4a0ae9c7c176abe5548d7a7aacbcf409425daef5f10b0bb7af4255b5f0705"
+      },
+      "config_digest": "sha256:98c6ca8f397f86e469be752c3e7ed5eb8b17f2479840cb69a2e413037038e9f4",
+      "digest": "sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+      "id": "redis-cart",
+      "platform": "linux/amd64",
+      "repository": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart",
+      "role": "dependency",
+      "source": {
+        "contracts_sha256": {
+          "images.lock.json": "sha256:6e5ccb029dc0aaa2c9fa8322139b406b814865a7e31b06df0103b0b8d8539f0c",
+          "kubernetes/online-shop.yaml": "sha256:2f02fc2f04463274453e7cb20ae27d49506b7971ea00750e0099e99566d418ed",
+          "redis.runtime.json": "sha256:12324ccfae81d46eaead0f17f7fa2453e9b293fd647382252b60bcd2a0e41682",
+          "redis.source-v2.json": "sha256:050c315a444a936eacc31da9b5409810f3be8bfd1a986fcd0faae16d0653c37a",
+          "validation/otel/compose.yaml": "sha256:89410b7df52760fb05913345e715521542b926996f66e32fe9e3ef50a743a749"
+        },
+        "index_digest": "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f",
+        "kind": "docker_official_image",
+        "producing_source": {
+          "directory": "alpine",
+          "filesSha256": {
+            "alpine/Dockerfile": "sha256:4e97a743bef79aaf917f7ca3334f4284a86fda09b8406b69f0f85adcb55ae5b2",
+            "alpine/docker-entrypoint.sh": "sha256:f8122ddc0eb2ae6ca7762725999f08b2ee7a6975da54e9061feee88f6d4ab2bb"
+          },
+          "repository": "https://github.com/redis/docker-library-redis",
+          "revision": "786872f8c248c1f0990f93244cbcb3949329016d"
+        },
+        "repository": "docker.io/library/redis",
+        "selection_contract": {
+          "repository": "https://github.com/DimitryZH/application-modernization-lab",
+          "revision": "23b5b28de59e73fbfe2d4eff027f33bd82ae5e26",
+          "workload_path": "workloads/online-shop"
+        }
+      },
+      "version": "7.4.12"
+    }
+  ],
+  "candidate_protection": {
+    "generation": "1796132705837219",
+    "readback_verified": true,
+    "sha256": "sha256:8bbfbca1028a00fbd6ca853a7353c80e7589d7fd6e0960de3d7f5de894f43649",
+    "size": 16967,
+    "temporaryHold": true,
+    "uri": "gs://sdp-gcp-attestation-source/complete-shop-v1/2f472fe8cb10712c972d783fcfc918816cd204a9/47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3/candidate.json#1796132705837219"
+  },
+  "independent_verification": "passed",
+  "signing": {
+    "build_id": "50959212-9aae-435d-867b-17f0a820c224",
+    "status": "SUCCESS",
+    "finish_time": "2026-12-01T13:47:15.773789Z",
+    "request_sha256": "sha256:b63def988c1b28c0b81bd0d8e8e380802e3b1d2525a5b15100e5f15c9df6d2bc",
+    "separate_signer": true
+  },
+  "trust_readback": [
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice@sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+      "id": "adservice",
+      "occurrence": "projects/sdp-gcp/occurrences/c31b43e8-9b1c-4bcb-8559-ba4d57a866a9",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice@sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+      "id": "cartservice",
+      "occurrence": "projects/sdp-gcp/occurrences/d2489281-7e23-44c9-9c96-5f5544abc816",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice@sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+      "id": "checkoutservice",
+      "occurrence": "projects/sdp-gcp/occurrences/6c98fe0d-63fc-44c8-9785-3aa66c7803d7",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice@sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+      "id": "currencyservice",
+      "occurrence": "projects/sdp-gcp/occurrences/c4643113-81a4-4dd0-a120-40cb3bbc0778",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice@sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+      "id": "emailservice",
+      "occurrence": "projects/sdp-gcp/occurrences/7d29cb89-d272-4c89-b35e-466e40864a59",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+      "id": "frontend",
+      "occurrence": "projects/sdp-gcp/occurrences/223ab492-9133-42b9-b3eb-7023e913d9d7",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice@sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+      "id": "paymentservice",
+      "occurrence": "projects/sdp-gcp/occurrences/5b62a30f-e90c-49e3-821c-783660a51864",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+      "id": "productcatalogservice",
+      "occurrence": "projects/sdp-gcp/occurrences/771e43ea-34ee-4957-9166-56c2fed1f167",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice@sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+      "id": "recommendationservice",
+      "occurrence": "projects/sdp-gcp/occurrences/ebdf9fcc-a7ed-4f3b-bb5b-286254cf93b9",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice@sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+      "id": "shippingservice",
+      "occurrence": "projects/sdp-gcp/occurrences/4358f73b-2efa-4e5b-a70a-723cc376f344",
+      "signature_verified": true,
+      "status": "passed"
+    },
+    {
+      "artifact": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart@sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+      "id": "redis-cart",
+      "occurrence": "projects/sdp-gcp/occurrences/66901175-6314-406c-a90f-52c0cab571fc",
+      "signature_verified": true,
+      "source_proof": {
+        "approved_registry_verified": true,
+        "build_invocation": "yfknsyfxvj00lki3zrdos7mff",
+        "canonical_mirror_verified": true,
+        "config_digest": "sha256:98c6ca8f397f86e469be752c3e7ed5eb8b17f2479840cb69a2e413037038e9f4",
+        "index_digest": "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f",
+        "layers_verified": 7,
+        "manifest_digest": "sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+        "platform": "linux/amd64",
+        "publisher_signature_verified": false,
+        "source_association": "verified",
+        "status": "redis_chain_verified",
+        "trust_basis": "Docker Official Images metadata and digest-pinned Docker Hub library/redis publication; index-bound unsigned BuildKit provenance, not a verified publisher signature"
+      },
+      "status": "passed"
+    }
+  ],
+  "all_11_occurrences_and_signatures_verified": true,
+  "catalog_reuse": {
+    "build_id": "db26d84e-326d-4d22-ac27-f7ae0c12818f",
+    "configuration_revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+    "digest": "sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+    "rebuilt": false,
+    "exact_manifest_republished_for_scan": true,
+    "original_signature_preserved": true
+  },
+  "redis_reuse": {
+    "approved_registry_verified": true,
+    "build_invocation": "yfknsyfxvj00lki3zrdos7mff",
+    "canonical_mirror_verified": true,
+    "config_digest": "sha256:98c6ca8f397f86e469be752c3e7ed5eb8b17f2479840cb69a2e413037038e9f4",
+    "index_digest": "sha256:8da19c7399dca900c6822a1cf30f9d2285585e2c4b457ff4095b0f4500054d3f",
+    "layers_verified": 7,
+    "manifest_digest": "sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+    "platform": "linux/amd64",
+    "publisher_signature_verified": false,
+    "source_association": "verified",
+    "status": "redis_chain_verified",
+    "trust_basis": "Docker Official Images metadata and digest-pinned Docker Hub library/redis publication; index-bound unsigned BuildKit provenance, not a verified publisher signature"
+  },
+  "collector_reuse": {
+    "occurrence": "projects/sdp-gcp/occurrences/1d3e5f04-4d2e-47ef-a41d-7f9b18af2388",
+    "policy": {
+      "certificate_identity": "https://github.com/open-telemetry/opentelemetry-collector-releases/.github/workflows/base-release.yaml@refs/tags/v0.164.0",
+      "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+      "config_digest": "sha256:28ebddf51f59e38ac800c9f91120726cfb312af377da8908807e0b566a82b017",
+      "index_digest": "sha256:340c9ca6a36617084c6661bdc4f0fe92b7cda5a805d61673ec8db375fddc522b",
+      "manifest_digest": "sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+      "mirror_image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+      "platform": "linux/amd64",
+      "upstream_repository": "ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib",
+      "version": "0.164.0"
+    },
+    "status": "verified"
+  },
+  "recovery": {
+    "component": "adservice",
+    "failed_build_ids": [
+      "c6ef8945-4cf9-46c0-91b1-e00aadbb9669",
+      "9ecd00c1-7433-466b-9319-3b46e2fcd4dc",
+      "7bc63246-4c62-4725-9a20-1aeaf782821f"
+    ],
+    "successful_build_id": "caaa07b7-7180-425a-8416-f2b7f198714c",
+    "cause": "Docker Hub 429 on unchanged digest-pinned base image",
+    "resolution": "Native Cloud Build retry of the exact reviewed request after a fifteen-minute cooldown; no credential, mirror, base image or producing configuration changes",
+    "reused_cart_build_id": "d551c5d5-767a-4c8e-823c-faf55a0884d2"
+  },
+  "supply_chain": {
+    "catalog": {
+      "artifact": "https://us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+      "discovery": "projects/sdp-gcp/locations/us-central1/occurrences/cf5ec203-7ddd-4d14-a148-8a2f0e2d9dbf",
+      "scan_status": "FINISHED_SUCCESS",
+      "severity_counts": {
+        "CRITICAL": 16,
+        "HIGH": 60,
+        "LOW": 3,
+        "MEDIUM": 39
+      },
+      "sbom": {
+        "document_namespace": "https://us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064_71ea27af-ac2f-4ef2-87ad-60be75ac54f3",
+        "format": "SPDX-2.3",
+        "generation": "1796131917272023",
+        "native_subject_and_file_hash_verified": true,
+        "packages": 57,
+        "reference": "projects/sdp-gcp/locations/us-central1/occurrences/a33906ce-0a20-4230-b8f1-78eccc3f1289",
+        "sha256": "sha256:c77512fb255148ce53449a19ffb5977f231e6b7776862c0cf47486e50e7ad399",
+        "uri": "gs://artifactanalysis-us-central1-738317279206/us-central1-docker.pkg.dev%2Fsdp-gcp%2Fsecure-delivery%2Fonline-shop-productcatalogservice%40sha256%3Ac6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064/sbom/artifactanalysis-2-3.spdx.json"
+      },
+      "analysis_errors": [
+        {
+          "message": "Missing os-release file."
+        }
+      ],
+      "important_findings": [
+        {
+          "cve": "CVE-2026-27143",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-39833",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-46595",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-39832",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-78663",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.26.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-32281",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-78659",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.26.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-27140",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-84445",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "google.golang.org/grpc",
+              "version": "1.71.0",
+              "fixed_version": "1.82.2",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-32280",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        }
+      ],
+      "decision": "Findings retained for human risk review; no blanket exception approved. Runtime promotion is outside this acceptance."
+    },
+    "frontend": {
+      "artifact": "https://us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+      "discovery": "projects/sdp-gcp/locations/us-central1/occurrences/12161c3f-a75c-4111-9774-e464f5fe9e99",
+      "scan_status": "FINISHED_SUCCESS",
+      "severity_counts": {
+        "CRITICAL": 14,
+        "HIGH": 60,
+        "LOW": 2,
+        "MEDIUM": 39
+      },
+      "sbom": {
+        "document_namespace": "https://us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1_b5a3d6d0-73af-45dd-93d4-e1f7904a124c",
+        "format": "SPDX-2.3",
+        "generation": "1796131927775103",
+        "native_subject_and_file_hash_verified": true,
+        "packages": 48,
+        "reference": "projects/sdp-gcp/locations/us-central1/occurrences/bd496ec8-1704-47b3-92fc-51a0b088372e",
+        "sha256": "sha256:12f1aa396745762c42dc9e5319a90815d19487d3b2cda0f3dfa51e49d55ee4e3",
+        "uri": "gs://artifactanalysis-us-central1-738317279206/us-central1-docker.pkg.dev%2Fsdp-gcp%2Fsecure-delivery%2Fonline-shop-frontend%40sha256%3Ac50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1/sbom/artifactanalysis-2-3.spdx.json"
+      },
+      "analysis_errors": [
+        {
+          "message": "Missing os-release file."
+        }
+      ],
+      "important_findings": [
+        {
+          "cve": "CVE-2026-39832",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-39830",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-78663",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.26.9",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-39831",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-42508",
+          "severity": "CRITICAL",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2025-61729",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.24.11",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-33818",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.13",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2025-4674",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.24.5",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-42501",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "go",
+              "version": "1.24.3",
+              "fixed_version": "1.25.10",
+              "type": "GO_STDLIB"
+            }
+          ]
+        },
+        {
+          "cve": "CVE-2026-39829",
+          "severity": "HIGH",
+          "fix_available": true,
+          "packages": [
+            {
+              "name": "golang.org/x/crypto",
+              "version": "0.36.0",
+              "fixed_version": "0.52.0",
+              "type": "GO"
+            }
+          ]
+        }
+      ],
+      "decision": "Findings retained for human risk review; no blanket exception approved. Runtime promotion is outside this acceptance."
+    },
+    "native_provenance": {
+      "catalog": {
+        "build_id": "db26d84e-326d-4d22-ac27-f7ae0c12818f",
+        "decision": "Native resolved Git source is present; no native provenance attestation exposed by the image provenance query. Do not claim SLSA level.",
+        "native_provenance_metadata_keys": [],
+        "requested_verify_option": null,
+        "resolved_git_source": {
+          "revision": "bf68bad63ec28f927e9ff0a35174b8fe797716a8",
+          "url": "https://github.com/DimitryZH/secure-delivery-platform.git"
+        }
+      },
+      "frontend": {
+        "build_id": "a38f2092-dc45-4dc0-a14b-0770b3faade9",
+        "decision": "Native resolved Git source is present; no native provenance attestation exposed by the image provenance query. Do not claim SLSA level.",
+        "native_provenance_metadata_keys": [],
+        "requested_verify_option": null,
+        "resolved_git_source": {
+          "revision": "2f472fe8cb10712c972d783fcfc918816cd204a9",
+          "url": "https://github.com/DimitryZH/secure-delivery-platform.git"
+        }
+      }
+    },
+    "scanning_configuration": {
+      "api_before": "DISABLED",
+      "api_after": "DISABLED",
+      "repository_before": "SCANNING_DISABLED",
+      "repository_after": "SCANNING_DISABLED",
+      "explicit_enablement_config_before": null,
+      "explicit_enablement_config_after": null,
+      "restored": true,
+      "scanned_digests": 2,
+      "on_demand_api": "DISABLED",
+      "expected_scanning_cost_usd": 0.52,
+      "actual_billing": "Not available; estimate excludes build and storage charges",
+      "service_generated_bucket_retained": {
+        "iamConfiguration": {
+          "bucketPolicyOnly": {
+            "enabled": true,
+            "lockedTime": "2027-03-01T13:31:57.148Z"
+          },
+          "publicAccessPrevention": "inherited",
+          "uniformBucketLevelAccess": {
+            "enabled": true,
+            "lockedTime": "2027-03-01T13:31:57.148Z"
+          }
+        },
+        "location": "US-CENTRAL1",
+        "name": "artifactanalysis-us-central1-738317279206",
+        "storageClass": "STANDARD"
+      }
+    },
+    "limitations": [
+      "Missing os-release reported for scratch images: completed scans do not establish full OS coverage.",
+      "Native SBOM subjects, generation-pinned bytes and file hashes verified; native SBOM envelope signatures were retained but not independently cryptographically validated.",
+      "Native image provenance queries exposed no SLSA provenance attestation; resolved Git source metadata is not such an attestation.",
+      "Material Critical/High findings require owner review before runtime promotion; fixes require a separate source update and new artifact production."
+    ]
+  },
+  "previous_release": {
+    "immutable_manifests_verified": 11,
+    "protected_catalog_bytes_and_hash_verified": true,
+    "policy_and_recovery_bindings": "unchanged",
+    "previous_candidate_and_compatibility_files": "unchanged"
+  },
+  "regressions": {
+    "retry_tests": {
+      "passed": 6
+    },
+    "complete_contract_tests": {
+      "total": 64,
+      "passed": 62,
+      "optional_native_collector_skipped": 2,
+      "note": "One loopback HTTP test hit sandbox WinError 10013 and passed on a targeted rerun outside sandbox; immutable AML planner integration passed."
+    },
+    "public_evidence_consistency": "passed"
+  },
+  "worker_mig_target_sizes": [
+    0,
+    0
+  ],
+  "deployment": false,
+  "cloud_deploy_release_created": false,
+  "runtime_acceptance": false,
+  "iam_billing_organization_changes": false,
+  "admission_enforcement_changes": false,
+  "recommendation": "GO for artifact-evidence acceptance review only; no runtime promotion or vulnerability risk exception approval."
+}

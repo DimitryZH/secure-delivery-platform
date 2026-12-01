@@ -1,7 +1,8 @@
 > Updated catalog artifact production and trust verification completed at SDP
-> `bf68bad63ec28f927e9ff0a35174b8fe797716a8`. The acceptance policy is proposed for
-> review; use the actual merged acceptance SHA and fresh accepted-chain checks
-> before subsequent production. See [sanitized catalog acceptance](../../cloudbuild/online-shop/updated-catalog-acceptance.json).
+> `bf68bad63ec28f927e9ff0a35174b8fe797716a8`. Catalog acceptance merged at
+> `2f472fe8cb10712c972d783fcfc918816cd204a9`; subsequent production retains the
+> original catalog identity and fresh accepted-chain checks. See
+> [sanitized catalog acceptance](../../cloudbuild/online-shop/updated-catalog-acceptance.json).
 > No runtime, deployment or live rollback acceptance is established.
 
 # Complete Online Shop in dev (issue #100)
@@ -28,7 +29,7 @@ from Git objects at that revision. Existing service identities, resources, endpo
 mode and exact 39/45-resource inventories are preserved; loadgenerator is excluded.
 Inherited AML image references are replaced only by independently verified SDP artifacts.
 
-The new catalog acceptance in [updated-policy.json](updated-policy.json) is proposed for review with verified artifact/signature evidence.
+The catalog acceptance in [updated-policy.json](updated-policy.json) merged in PR #147 with verified artifact/signature evidence.
 All ten application images require the new `SOURCE_REVISION`: catalog build,
 independent verification, separate signing and accepted catalog first, then nine
 application builds and complete verification/signing. The [creation contract](../../cloudbuild/online-shop/README.md#source-revision-activation)
@@ -43,6 +44,65 @@ not preserve product meaning or prices: the same IDs resolve against the selecte
 catalog after update or rollback. Use new isolated sessions and exact owned-key
 Redis cleanup; do not reuse persisted carts as acceptance evidence, flush shared
 Redis or introduce a data migration.
+
+## Updated complete artifact acceptance (#148)
+
+The complete updated artifact set was produced using merged configuration
+`2f472fe8cb10712c972d783fcfc918816cd204a9`, with the accepted catalog at its original
+producing revision. See [the complete acceptance evidence](../../cloudbuild/online-shop/updated-complete-acceptance.json)
+for all eleven immutable members, build/plan/config identities, protected candidate
+generation and transport hash, separate signing build and exact signature readbacks.
+Redis and the separately trusted Collector were verified and reused. The prior
+release, recovery bindings and protected evidence remain unchanged. This record
+is proposed for artifact acceptance review; deployment and runtime acceptance
+remain separate, with both worker groups paused.
+
+Catalog and frontend automatic scans completed for exactly two digests. Native
+SPDX 2.3 SBOM subjects, generation-pinned bytes and hashes were verified (57 and
+48 packages). Catalog findings were 16 Critical / 60 High / 39 Medium / 3 Low;
+frontend findings were 14 Critical / 60 High / 39 Medium / 2 Low. These are provider
+occurrence counts, not deduplicated CVEs. Important affected versions and available
+fixes are recorded in the evidence. Missing `os-release` limits OS coverage for
+these scratch images. No blanket risk exception is approved: owner review and a
+separate dependency/source update are proposed before runtime promotion.
+
+The Container Scanning API and inherited repository scanning state were restored
+to disabled; the explicit repository override remained absent. On-Demand Scanning
+was not enabled. The expected scanning charge is USD 0.52 plus build/storage;
+actual billing is unavailable. The service-generated regional SBOM bucket is
+retained with uniform bucket-level access; no existing retention policy changed.
+Native build metadata resolved the SDP Git revisions, but image provenance queries
+exposed no native SLSA attestation. SDP verification and Binary Authorization
+signatures do not substitute for that provenance. SBOM envelope signatures were
+retained without an independent cryptographic verification claim.
+
+## Controlled failed-build retries
+
+The normal complete-release submit path keeps returning matching executions and
+never blindly resubmits them. After inspecting a confirmed terminal failure, use
+[retry.py](../../cloudbuild/online-shop/retry.py) for an explicit native regional
+Cloud Build retry of the latest failed component execution:
+
+```text
+python cloudbuild/online-shop/retry.py --configuration-revision <ORIGINAL_MERGED_PRODUCING_SHA> --component <COMPONENT> --failed-build <LATEST_FAILED_BUILD_ID>
+```
+
+The client verifies the original canonical-main producing files and exact request
+through the existing matcher. A successful or active replacement is reused. A
+stale failure, changed request, cancelled build, ambiguous replacement or exhausted
+four-execution component budget blocks another POST. Each retry requires a
+fifteen-minute cooldown after the latest failure. An exclusive durable local
+intent is written before the retry; an uncertain response triggers lookup only.
+Do not erase an intent to retry an uncertain operation. Coordinate a single
+operator for a component, as with ordinary submission; the local intent is not a
+distributed lock.
+
+The service clones the original immutable Git source and reviewed request. This
+operational client changes no producer, verifier or signer trust file, remote
+executable, source pin, build arguments, artifact tag/digest rules, timeout, IAM or
+worker pool. The retry's new build ID must still pass normal independent build and
+registry verification. Previous successful components and the accepted catalog
+must be reused; a retry is not release acceptance.
 
 ## Previous release compatibility
 
