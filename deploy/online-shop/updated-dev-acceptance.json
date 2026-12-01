@@ -1,0 +1,560 @@
+{
+  "version": 1,
+  "issue": 150,
+  "status": "dev_runtime_acceptance_passed_with_recorded_limits",
+  "recorded_at": "2026-12-01T17:44:47.795278+00:00",
+  "deployment_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12",
+  "producing_revision": "2f472fe8cb10712c972d783fcfc918816cd204a9",
+  "application_source_revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "accepted_production_evidence": "../../cloudbuild/online-shop/updated-complete-acceptance.json",
+  "owner_risk_acceptance": {
+    "date": "2026-12-01",
+    "explicit": true,
+    "scope": "public demonstration Dev environment; synthetic data only",
+    "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+    "residual_findings": "Documented Critical/High vulnerability applicability and public availability risk",
+    "security_controls_preserved": true,
+    "blanket_security_exception": false,
+    "production_security_approval": false,
+    "stage_prod_promotion_authorized": false,
+    "assessment": "updated-dev-risk-assessment.md"
+  },
+  "lifecycle": {
+    "resume_plan_sha256": "38444eb280b6790029793c2b1e4bed38c2068a7a9e55582c64a9c0cd537a22e7",
+    "apply_count": 1,
+    "changes": "Only existing default/workload pool node_count0->1",
+    "nodes_ready": 2,
+    "mig_targets": [
+      1,
+      1
+    ],
+    "post_resume_full_control_plan": "No changes",
+    "bootstrap_kubernetes_state_unchanged": true,
+    "previous_workload_automatic_recovery": "14 Ready Pods and Collector2/2 before updated rollout",
+    "leave_dev_running": true
+  },
+  "trust_reverification": {
+    "complete_candidate_bytes_unchanged": true,
+    "protected_generation": "1796132705837219",
+    "transport_sha256": "sha256:8bbfbca1028a00fbd6ca853a7353c80e7589d7fd6e0960de3d7f5de894f43649",
+    "all_eleven_signatures_verified": true,
+    "redis_verified_reused": true,
+    "collector_verified_reused": true,
+    "application_rebuilds": 0,
+    "support_rebuilds": 0,
+    "application_signing_or_republish": false
+  },
+  "cloud_deploy": {
+    "release": "projects/sdp-gcp/locations/us-central1/deliveryPipelines/catalog-dev/releases/trail-supply-dev-150-47e32630",
+    "rollout": "projects/sdp-gcp/locations/us-central1/deliveryPipelines/catalog-dev/releases/trail-supply-dev-150-47e32630/rollouts/dev-150-001",
+    "rollout_count": 1,
+    "state": "SUCCEEDED",
+    "deploy_started": "2026-12-01T17:27:09.559178644Z",
+    "deploy_ended": "2026-12-01T17:28:11.732242Z",
+    "initial_rollout_disabled_at_release_creation": true,
+    "preflight": {
+      "decision": "READY",
+      "exit_code": 0,
+      "checked_at": "2026-12-01T17:26:55.231660+00:00",
+      "checks_passed": 41,
+      "armor_mode": "enforcement"
+    },
+    "source_sha256": "8013f8cc5d51fa43f594e3a5a6debab04448c88cde80a879efd6c5a162a7a231",
+    "rendered_inventory_sha256": "8b78d4efe5eb7e66e260ca3caf8ba804e531306ae62a1530edd9f991796fbd81",
+    "protected_artifacts": {
+      "source": {
+        "uri": "gs://sdp-gcp-clouddeploy/source/1796145594.377541-6b6bca600a05465fb64c8eb49da0229a.gz#1796145594198936",
+        "generation": "1796145594198936",
+        "observed_at": "2026-12-01T17:25:51.351300+00:00",
+        "actual_sha256": "8013f8cc5d51fa43f594e3a5a6debab04448c88cde80a879efd6c5a162a7a231",
+        "retention_expires_at": "2026-12-02T17:19:54.208Z",
+        "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+        "deployment_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12"
+      },
+      "rendered": {
+        "uri": "gs://sdp-gcp-clouddeploy/rendered/dev/catalog-dev-623319191b5441858429fdda0d3208d0/trail-supply-dev-150-47e32630/dev/stable/manifest.yaml#1796145611208127",
+        "generation": "1796145611208127",
+        "observed_at": "2026-12-01T17:25:51.738560+00:00",
+        "actual_sha256": "f06e7ff9bae8641bb18dbb355edd53f2ada51810beca1944819aebc3865c4638",
+        "retention_expires_at": "2026-12-02T17:20:11.216Z",
+        "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+        "deployment_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12"
+      },
+      "resolved_skaffold": {
+        "uri": "gs://sdp-gcp-clouddeploy/rendered/dev/catalog-dev-623319191b5441858429fdda0d3208d0/trail-supply-dev-150-47e32630/dev/stable/skaffold.yaml#1796145611202484",
+        "generation": "1796145611202484",
+        "observed_at": "2026-12-01T17:25:52.097134+00:00",
+        "actual_sha256": "d332a3b6fe8c027f163571636a3a0e94ed6b05724b1c5588c66682cbfd01e171",
+        "retention_expires_at": "2026-12-02T17:20:11.209Z",
+        "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+        "deployment_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12"
+      }
+    },
+    "manual_runtime_acceptance": "passed; Cloud Deploy verify job remains disabled as in reviewed configuration"
+  },
+  "runtime": {
+    "canonical_acceptance": {
+      "members": {
+        "adservice": 1,
+        "cartservice": 1,
+        "checkoutservice": 1,
+        "collector": 2,
+        "currencyservice": 1,
+        "emailservice": 1,
+        "frontend": 1,
+        "paymentservice": 1,
+        "productcatalogservice": 1,
+        "recommendationservice": 1,
+        "redis-cart": 1,
+        "redis-metrics-collector": 1,
+        "shippingservice": 1
+      },
+      "runtime": "passed"
+    },
+    "application_and_redis": [
+      {
+        "id": "adservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice@sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+        "runtime_digest": "sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "cartservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice@sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+        "runtime_digest": "sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "checkoutservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice@sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+        "runtime_digest": "sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "currencyservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice@sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+        "runtime_digest": "sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "emailservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice@sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+        "runtime_digest": "sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "frontend",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+        "runtime_digest": "sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "paymentservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice@sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+        "runtime_digest": "sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "productcatalogservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+        "runtime_digest": "sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "recommendationservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice@sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+        "runtime_digest": "sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "shippingservice",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice@sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+        "runtime_digest": "sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+        "ready": true,
+        "restarts": 0
+      },
+      {
+        "id": "redis-cart",
+        "image": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart@sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+        "runtime_digest": "sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+        "ready": true,
+        "restarts": 0
+      }
+    ],
+    "collector_agents_ready": 2,
+    "redis_metrics_collector_ready": 1,
+    "pods_ready": 14,
+    "restarts_total": 0,
+    "nodes_ready": 2,
+    "node_pressure": false,
+    "service_endpoints": "all required ClusterIP services Ready",
+    "internal_dns": "passed from existing Redis container",
+    "namespace_deployment_uids_preserved": true,
+    "stage_prod_unchanged": true,
+    "system_controller_scaling": [
+      {
+        "namespace": "kube-system",
+        "deployment": "konnectivity-agent",
+        "replicas_before": 1,
+        "replicas_after": 2,
+        "observation": "system-controller scaling after two-node resume; no operator Deployment mutation"
+      }
+    ]
+  },
+  "admission_and_endpoint": {
+    "binary_authorization": "PROJECT_SINGLETON_POLICY_ENFORCE; exact required attestor; all eleven signatures; no bypass",
+    "binary_authorization_policy_unchanged": true,
+    "negative_admission_test": "Historical accepted test not repeated",
+    "public_origin": "https://shop.runtimeplatforms.dev",
+    "tls": {
+      "version": "TLSv1.3",
+      "hostname_chain_verified": true,
+      "peer_matches_reserved_ip": true
+    },
+    "http_redirect": {
+      "status": 301,
+      "location": "https://shop.runtimeplatforms.dev:443/_healthz"
+    },
+    "frontend_backend": "HEALTHY; HTTP backend; existing Armor policy attached",
+    "gateway_routes_and_policies": "Accepted/Programmed/ResolvedRefs/Reconciled or Attached at current observed generations",
+    "waf_results": [
+      {
+        "label": "health",
+        "http": 200,
+        "priority": 2000,
+        "outcome": "ACCEPT",
+        "rule_ids": []
+      },
+      {
+        "label": "browse",
+        "http": 200,
+        "priority": 2000,
+        "outcome": "ACCEPT",
+        "rule_ids": []
+      },
+      {
+        "label": "product",
+        "http": 200,
+        "priority": 2000,
+        "outcome": "ACCEPT",
+        "rule_ids": []
+      },
+      {
+        "label": "sqli",
+        "http": 403,
+        "priority": 1000,
+        "outcome": "DENY",
+        "rule_ids": [
+          "owasp-crs-v030301-id942100-sqli"
+        ]
+      },
+      {
+        "label": "xss",
+        "http": 403,
+        "priority": 1000,
+        "outcome": "DENY",
+        "rule_ids": [
+          "owasp-crs-v030301-id941100-xss"
+        ]
+      }
+    ],
+    "armor_rules_unchanged": true,
+    "actual_throttle_429": "Not retested; earlier deferred limitation remains",
+    "project_iam_bindings_unchanged": true,
+    "administrative_access_changes": false
+  },
+  "application_validation": {
+    "storefront_brand": "Trail Supply",
+    "catalog": {
+      "catalog": "passed",
+      "products": 9,
+      "source_revision": "12ca7759918d5ceb1f6afb89ce200f4b3a434fa6"
+    },
+    "catalog_data_transport": "Nine public frontend product-metadata reads using catalog GetProduct; lossless protobuf field-name normalization before canonical comparison",
+    "checkout": {
+      "status": "passed",
+      "requests": 14,
+      "currency": "EUR",
+      "quantity": 2,
+      "confirmation": "Adventure, confirmed.; Confirmation #; Simulated tracking #",
+      "synthetic_data_only": true,
+      "trace_id": "41714c6766bd4ea5a63a102cc59e0364",
+      "since": "2026-12-01T17:32:09.214004Z",
+      "owned_session_cleanup": {
+        "cleanup": "passed",
+        "exact_synthetic_key_removed": true,
+        "other_keys_modified": false
+      },
+      "owned_forward_closed": true
+    }
+  },
+  "telemetry": {
+    "canonical_signals": {
+      "application_components": [
+        "adservice",
+        "cartservice",
+        "checkoutservice",
+        "currencyservice",
+        "emailservice",
+        "frontend",
+        "paymentservice",
+        "productcatalogservice",
+        "recommendationservice",
+        "shippingservice"
+      ],
+      "cross_service_edges": 14,
+      "native_component_logs": [
+        "adservice",
+        "cartservice",
+        "checkoutservice",
+        "currencyservice",
+        "emailservice",
+        "frontend",
+        "paymentservice",
+        "productcatalogservice",
+        "recommendationservice",
+        "shippingservice"
+      ],
+      "redis_native_metrics": true,
+      "signals": "passed"
+    },
+    "checkout_spans": 445,
+    "linked_logs": 470,
+    "original_stdout_duplicates": 0,
+    "sink_review_no_duplicates": true,
+    "collector_log_export_timeouts": 2,
+    "reported_dropped_log_items": 10,
+    "collector_observations": [
+      {
+        "role": "catalog-collector",
+        "errors": 2,
+        "errors_after_journey_start": 1,
+        "warnings": 0
+      },
+      {
+        "role": "catalog-collector",
+        "errors": 0,
+        "errors_after_journey_start": 0,
+        "warnings": 0
+      },
+      {
+        "role": "shop-redis-metrics",
+        "errors": 0,
+        "errors_after_journey_start": 0,
+        "warnings": 0
+      }
+    ],
+    "collector_exporter_timeout": "5s (existing configuration; not changed)",
+    "loss_free_delivery_claimed": false,
+    "root_cause": "Not established beyond context deadline exceeded; no metric/trace export errors observed in captured Collector logs",
+    "steady_frontend_errors": {
+      "vector": [],
+      "empty_vector_means": "No matching error series; not numerical zero",
+      "window": "5m"
+    },
+    "dashboard": {
+      "queries_match": true,
+      "queries": 6,
+      "results": {
+        "Application requests": {
+          "series": 17,
+          "warnings": [],
+          "updated_release_series": 10
+        },
+        "Application errors": {
+          "series": 16,
+          "warnings": [],
+          "updated_release_series": 10
+        },
+        "Server latency p95": {
+          "series": 16,
+          "warnings": [],
+          "updated_release_series": 10
+        },
+        "Observed server success": {
+          "series": 17,
+          "warnings": [],
+          "updated_release_series": 10
+        },
+        "Kubernetes readiness · available replicas": {
+          "series": 10,
+          "warnings": [],
+          "updated_release_series": 0
+        },
+        "Kubernetes readiness · desired replicas": {
+          "series": 10,
+          "warnings": [],
+          "updated_release_series": 0
+        }
+      },
+      "limit": "15-minute queries retain both prior and updated release series; checkout signals are independently release-bound"
+    },
+    "collector_followup": {
+      "start": "2026-12-01T17:40:16.180073+00:00",
+      "end": "2026-12-01T17:44:47.795278+00:00",
+      "collectors": 3,
+      "new_error_events": 0,
+      "existing_dropped_log_items": 10
+    }
+  },
+  "synthetic_monitor": {
+    "reason_for_update": "Previously deployed source recognized only the previous empty-cart text; merged compatible source recognizes both exact interfaces",
+    "source_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12",
+    "source_sha256": "7772f707b215d058fced8ec9ef86b92cc4511f3fa33fc10f055d098cbe482f76",
+    "function_revision": "shop-dev-browse-00002-kab",
+    "build": "projects/738317279206/locations/us-central1/builds/c3d02e33-d2e4-48f0-b824-46dd93f8e2db",
+    "state": "ACTIVE",
+    "terraform_plan_sha256": "5ef13833ba6f42eb2d47a6a4478e2247fff42a76c34f607a1b8134a37f438b1f",
+    "terraform_scope": [
+      {
+        "address": "google_cloudfunctions2_function.shop_synthetic[0]",
+        "actions": [
+          "update"
+        ]
+      },
+      {
+        "address": "google_storage_bucket_object.shop_synthetic_source[0]",
+        "actions": [
+          "delete",
+          "create"
+        ]
+      }
+    ],
+    "post_apply_full_control_plan": "No changes",
+    "previous_source_preservation": {
+      "uri": "gs://sdp-gcp-attestation-source/monitoring-source-v1/a84b3c430f8be229057d88ebac1e3b1fb2f15146def6d9feca43eb9590b3ffb4/source.zip#1796145812177429",
+      "sha256": "a84b3c430f8be229057d88ebac1e3b1fb2f15146def6d9feca43eb9590b3ffb4",
+      "temporaryHold": true,
+      "exact_bytes_verified": true
+    },
+    "schedules_checks_policies_unchanged": true,
+    "observed_checks": {
+      "online-shop-dev-browse-journey-uCJNKRbDOjk": {
+        "passed": 2,
+        "failed": 0,
+        "series": 1
+      },
+      "online-shop-dev-https-hxZFf2aH1fQ": {
+        "passed": 125,
+        "failed": 0,
+        "series": 5
+      }
+    },
+    "failed_scheduled_runs_in_observed_window": 0,
+    "recorded_execution": {
+      "armor_mode": "enforcement",
+      "armor_outcome": "ACCEPT",
+      "armor_priority": 2000,
+      "armor_verdict_source": "enforcedSecurityPolicy",
+      "edge_bijection": [
+        {
+          "client_end": "2026-12-01T17:33:57.443036327Z",
+          "client_start": "2026-12-01T17:33:57.340Z",
+          "edge_timestamp": "2026-12-01T17:33:57.392115Z",
+          "method": "GET",
+          "path": "/",
+          "status": 200
+        },
+        {
+          "client_end": "2026-12-01T17:33:57.534673782Z",
+          "client_start": "2026-12-01T17:33:57.444Z",
+          "edge_timestamp": "2026-12-01T17:33:57.446751Z",
+          "method": "GET",
+          "path": "/product/OLJCESPC7Z",
+          "status": 200
+        },
+        {
+          "client_end": "2026-12-01T17:33:57.569358651Z",
+          "client_start": "2026-12-01T17:33:57.536Z",
+          "edge_timestamp": "2026-12-01T17:33:57.538386Z",
+          "method": "GET",
+          "path": "/cart",
+          "status": 200
+        }
+      ],
+      "edge_binding_limit": "unique within complete recorded candidates; not an authenticated execution marker",
+      "edge_native_trace_id_matches_application": false,
+      "enforced_armor_priority": 2000,
+      "execution_id": "c7af373de1e2a7f00f6a717b4a8c6ad1",
+      "native_w3c_correlation": "passed",
+      "owned_forward_closed": true,
+      "recorded_execution_acceptance": "passed",
+      "redis_exists": 0,
+      "requests": 3,
+      "same_source_ip_and_backend": true
+    },
+    "owned_session_read_only_exists": 0,
+    "local_checks": {
+      "passed": 7,
+      "sandbox_note": "Two loopback tests passed on targeted rerun outside sandbox after EACCES; five other tests passed initially"
+    },
+    "followup_natural_execution_observation": {
+      "since": "2026-12-01T17:34:40.198978+00:00",
+      "through": "2026-12-01T17:44:47.795278+00:00",
+      "additional_successful_executions": 2,
+      "failed_executions": 0
+    }
+  },
+  "previous_release": {
+    "release_set_id": "sha256:f8b585b4334eddb2a7e4962ca54bfbdbc7fb96e7751083c57d3d3924f7459f25",
+    "held_objects": [
+      {
+        "uri": "gs://sdp-gcp-attestation-source/complete-shop-v1/66b636f074ac9270a5b2617d27d3261ce0ec1872/f8b585b4334eddb2a7e4962ca54bfbdbc7fb96e7751083c57d3d3924f7459f25/candidate.json",
+        "generation": "1795710837674284",
+        "sha256": "9dd2c7301e5a9451494a6f78c9b1f877a29d127c7eaaf5d33aa3b173f2a0e358",
+        "temporaryHold": true
+      },
+      {
+        "uri": "gs://sdp-gcp-attestation-source/complete-shop-v1/d9ae670f0147d90bd4892f776b021618a2af9c90/f43702a14af0f8f5ee380650f6f05a0c17a089c286222690e189c2ae16d755d1/candidate.json",
+        "generation": "1795710837998205",
+        "sha256": "276a9f214436a6eab87b8ad251af7dbaee4f6f4c3294166ff7fa00d352601343",
+        "temporaryHold": true
+      },
+      {
+        "uri": "gs://sdp-gcp-attestation-source/online-shop/catalog-v1/9c3188b00b4b09ee00085174ce20e82d000543d3/30108e72-9f73-4729-a29e-4e544f96752e/candidate.json",
+        "generation": "1795710838311591",
+        "sha256": "3b7f24eadaa35e12077fc262e48811025d271683676e39f37e2b1c249d30b41c",
+        "temporaryHold": true
+      },
+      {
+        "uri": "gs://sdp-gcp-attestation-source/online-shop/catalog-v1/a488afee4577ba4387ebad35d6e947140bc186e1/33d43d79-254f-4846-b4e5-231f6ef7aed2/candidate.json",
+        "generation": "1795710838620469",
+        "sha256": "3129312e57e3bd2174b1a159b09c8690dbdec641974e455bc1e667c2f838e762",
+        "temporaryHold": true
+      }
+    ],
+    "immutable_manifests": 11,
+    "all_previous_signatures_verified": true,
+    "compatibility_files_unchanged": true,
+    "previous_clouddeploy_release": "projects/sdp-gcp/locations/us-central1/deliveryPipelines/catalog-dev/releases/shop-cold-20261126-f8b585b4",
+    "live_rollback": false
+  },
+  "limitations": [
+    "Owner vulnerability acceptance applies only to this exact release in public demonstration Dev with synthetic data; no production approval.",
+    "Two observed Collector log-export timeouts dropped10 records (8 before checkout,2 later). Canonical complete checkout and scheduled native correlation passed; loss-free delivery and a root cause are not established.",
+    "Actual throttle429 and a new negative admission test were not performed; no load test or temporary Armor rule was introduced.",
+    "Single-zone, narrow overlap CPU headroom, single application replicas and ephemeral Redis/Collector storage remain.",
+    "Native SLSA and SBOM envelope-signature limitations remain as recorded in artifact acceptance.",
+    "Dashboard15-minute windows retain previous-release series; monitoring notification delivery was not retested.",
+    "No sustained load/HA/recovery or live rollback validation."
+  ],
+  "scope": {
+    "stage_prod_promotion": false,
+    "live_rollback": false,
+    "broad_vulnerability_remediation": false,
+    "iam_billing_organization_changes": false,
+    "admission_or_armor_control_changes": false,
+    "dev_left_running": true
+  },
+  "recommendation": "GO for bounded demonstration Dev runtime acceptance review with explicit owner vulnerability acceptance and recorded telemetry loss; no stage/prod or production-security approval."
+}

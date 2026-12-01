@@ -14,10 +14,22 @@ The #115 configuration provisions a public HTTPS uptime check, a Cloud Monitorin
 The checked-in synthetic source accepts the two exact reviewed empty-cart interfaces
 for the retained and updated workloads. The three-read journey, root hostname,
 service endpoints, trace propagation, isolated session and zero Redis-write cleanup
-are preserved. This source preparation does not change deployed monitor resources
-or prove a live monitor update. Before a later workload rollout, review and deploy
-compatible monitoring source separately; use the [delivery adoption contract](../../deploy/online-shop/complete-README.md#active-source-adoption)
-for the updated catalog/checkout assertions and scoped test-data cleanup.
+are preserved. Issue #150 deployed this already reviewed compatible source before
+the updated workload rollout: ZIP SHA-256
+`7772f707b215d058fced8ec9ef86b92cc4511f3fa33fc10f055d098cbe482f76`, function revision
+`shop-dev-browse-00002-kab`. The focused Terraform plan changed only source ZIP and
+function source/version; checks, schedules, policies and identities were preserved.
+The prior source bytes remain protected for review and rollback compatibility.
+
+Natural scheduled HTTPS and synthetic results passed after the updated rollout.
+The canonical enforcement-mode diagnostic verified native W3C application
+correlation, three unique edge matches, current source/release attribution and
+exact session `EXISTS=0` with a closed owned forward. This is operational edge
+correlation; LB native trace IDs still differ from the application trace ID.
+See [updated Dev evidence](../../deploy/online-shop/updated-dev-acceptance.json),
+including the separately recorded Collector log-loss limitation. Notification
+delivery was not retested. Use the [delivery adoption contract](../../deploy/online-shop/complete-README.md#active-source-adoption)
+for catalog/checkout assertions and scoped test-data cleanup.
 
 ## Observations and thresholds
 

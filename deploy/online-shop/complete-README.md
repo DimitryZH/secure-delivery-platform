@@ -54,8 +54,8 @@ for all eleven immutable members, build/plan/config identities, protected candid
 generation and transport hash, separate signing build and exact signature readbacks.
 Redis and the separately trusted Collector were verified and reused. The prior
 release, recovery bindings and protected evidence remain unchanged. This record
-is proposed for artifact acceptance review; deployment and runtime acceptance
-remain separate, with both worker groups paused.
+was merged for artifact acceptance in PR #149. The separately authorized Dev
+runtime execution is recorded below; this does not authorize other environments.
 
 Catalog and frontend automatic scans completed for exactly two digests. Native
 SPDX 2.3 SBOM subjects, generation-pinned bytes and hashes were verified (57 and
@@ -75,6 +75,66 @@ Native build metadata resolved the SDP Git revisions, but image provenance queri
 exposed no native SLSA attestation. SDP verification and Binary Authorization
 signatures do not substitute for that provenance. SBOM envelope signatures were
 retained without an independent cryptographic verification claim.
+
+## Updated Dev runtime acceptance (#150)
+
+The owner explicitly accepted the documented residual vulnerability risk for
+release-set `sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3`
+in public demonstration **Dev with synthetic data only**. This is an
+environment-specific decision, not a blanket exception or production security
+approval. See the [risk assessment and owner decision](updated-dev-risk-assessment.md).
+
+Execution used merged deployment/validator
+`a0ddcd21157561b313f474cd0fac08a94ab9ac12` and retained the original producing
+SHA, candidate generation/hash and all eleven artifact identities. A fresh full
+Terraform plan resumed only the two existing pool counts; two Ready nodes and
+automatic recovery passed, followed by a No changes control plan. No application
+or supporting image was rebuilt, republished or re-signed.
+
+Cloud Deploy release `trail-supply-dev-150-47e32630` was created with immutable
+source/inventory annotations and no initial rollout. Source, rendered and resolved
+Skaffold generations/bytes/retention passed verification. Canonical enforcement
+preflight returned READY; the single `dev-150-001` rollout succeeded. Runtime
+acceptance passed exact digests, attribution and health for all eleven members,
+two Collector agents and the singleton Redis metrics collector: 14 Ready Pods,
+zero restarts, Ready endpoints and internal DNS.
+
+TLS 1.3, HTTP-to-HTTPS redirect, healthy frontend backend and current Gateway/
+route/policy reconciliation passed. Three clean GETs returned 200; the two
+previously reviewed inert SQLi/XSS probes returned 403 with exact native enforced
+WAF verdicts. Armor rules, admission enforcement and project IAM bindings remained
+unchanged. No load test, temporary throttle rule or new negative admission test
+was introduced; actual throttle-429 verification remains deferred.
+
+All nine source-derived products, names and prices matched. One canonical public
+checkout passed in 14 HTTP requests with EUR, quantity two, updated Trail Supply
+confirmation and empty cart. Exact owned Redis-key cleanup passed and its forward
+closed. Canonical signals passed for 445 spans, 470 native linked logs, all ten
+applications, Redis metrics and 14 cross-service edges; duplicate stdout entries
+were zero in that bounded window. Six dashboard queries matched their reviewed
+definitions and exposed updated-release data, while retaining older series in
+their fifteen-minute windows.
+
+The previously deployed synthetic source accepted only the old empty-cart text.
+The already merged compatible source was deployed through a focused full
+Terraform plan: source ZIP replacement and function source/version update only.
+The previous ZIP was preserved with exact-byte readback and a temporary hold;
+schedules, checks, policies and identities were unchanged. Natural HTTPS/synthetic
+checks passed. The normal scheduled diagnostic confirmed three GETs, native W3C
+function/client/frontend/downstream correlation, unique edge matches and enforced
+Armor, with the exact synthetic session key absent and the owned forward closed.
+
+**Observed telemetry limitation:** two Collector log-export timeouts reported ten
+dropped records (eight before checkout, two later). Required checkout and scheduled
+correlation passed; loss-free delivery and a root cause are not established. The
+existing five-second exporter timeout was not changed through an unreviewed
+configuration. A focused resilience investigation remains follow-up work.
+
+See [sanitized runtime evidence](updated-dev-acceptance.json) for exact resource,
+generation/hash, rollout and validation references. Previous held candidates,
+eleven manifests/signatures and fixed rollback compatibility remain preserved;
+no live rollback or stage/prod promotion occurred. Both worker groups remain
+running for subsequent Dev work. This runtime record is proposed for review.
 
 ## Controlled failed-build retries
 
