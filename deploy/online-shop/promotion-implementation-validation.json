@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "issue": 152,
+  "status": "implementation_review_only",
+  "base_revision": "f3095ef258f8be839b6a9e3aeab7af256fda2a8a",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "artifact_changes": {
+    "builds": 0,
+    "retags": 0,
+    "signing_actions": 0
+  },
+  "validation": {
+    "promotion_regressions": "18 passed; offline fixtures, not runtime acceptance",
+    "greenfield_root_regressions": "7 passed",
+    "terraform_validate": "passed",
+    "default_disabled_full_plan": "no changes",
+    "enabled_full_plan": {
+      "scope": "review preview only; never apply before merge; fresh plan required",
+      "sha256": "89654782e6a8804f53990cb061cfdab1c583d43082dd503f4f6d077b60e53bd1",
+      "creates": 10,
+      "updates": 0,
+      "deletes": 0,
+      "replacements": 0,
+      "existing_private_input_unchanged": true
+    },
+    "capacity": {
+      "kind": "projection; actual-node preflight still mandatory",
+      "increment": "one shared internal e2-standard-4 node / 50GB pd-standard",
+      "first_stage_then_prod_fit": true,
+      "global_cpu_quota_observed": 16,
+      "proposed_baseline_cpu": 10,
+      "single_four_cpu_surge_total": 14,
+      "zonal_stock_reserved": false,
+      "future_update_overlap_guaranteed": false
+    },
+    "dev_delivery_executables": "unchanged; byte-equivalent Dev renderer regression passed",
+    "gke_capacity_regressions": "7 passed with pinned provider; including enabled internal pool running/paused count-only behavior",
+    "preservation_observation": {
+      "dev_ready_pods": 14,
+      "nodes": 2,
+      "container_restarts": 0,
+      "stage_prod_pods": 0,
+      "active_gke_operations": 0,
+      "unchanged_existing_trust_and_rollback_files": 32,
+      "scope": "read-only; no repeated Dev journey or acceptance"
+    }
+  },
+  "execution": {
+    "terraform_applies": 0,
+    "new_clouddeploy_releases": 0,
+    "stage_promotions": 0,
+    "prod_promotions": 0,
+    "stage_runtime_acceptance": "not executed",
+    "prod_runtime_acceptance": "not executed",
+    "owner_risk_acceptance": {
+      "stage": "pending",
+      "prod": "pending"
+    },
+    "native_target_approvals": {
+      "stage": "not requested",
+      "prod": "not requested"
+    }
+  },
+  "limitations": [
+    "Canonical-main implementation review and merge precede live execution.",
+    "Each environment requires explicit owner acceptance of the same residual vulnerable binaries and shared-cluster risk, plus native Cloud Deploy approval.",
+    "Internal ClusterIP exposure has no public HTTPS/Cloud Armor edge; Dev controls remain unchanged.",
+    "Namespaces isolate configuration, data and telemetry attribution, not hostile-tenant traffic; current cluster has no NetworkPolicy enforcement.",
+    "Existing telemetry infrastructure is reused; no continuous internal Stage/Prod synthetic runner is added.",
+    "Known Collector exporter timeout/loss limitation remains; acceptance does not establish loss-free telemetry.",
+    "Live rollback and advanced deployment strategies are outside this issue."
+  ],
+  "recommendation": "GO for implementation review; NO-GO for live promotion until merge, explicit environment owner decisions and native approvals"
+}
