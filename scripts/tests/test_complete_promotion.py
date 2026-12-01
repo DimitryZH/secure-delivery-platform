@@ -130,6 +130,14 @@ class ApprovalTests(unittest.TestCase):
   live.pages.return_value=[{**self.pending(),'state':'SUCCEEDED','approvalState':'APPROVED'}];self.assertEqual(p.approved_rollout(live,RELEASE,'stage')['targetId'],'stage')
 
 class GuardTests(unittest.TestCase):
+ def test_release_creation_resolves_sdk_and_disables_automatic_rollout(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   directory=Path(temporary);bundle=directory/'bundle';saved=p.source_bundle(RECORD,REV,REFS,RELEASE,bundle);live=Mock();real_policy=p.policy()
+   missing=p.urllib.error.HTTPError('release',404,'absent',{},None)
+   with patch.object(p,'ROOT',directory),patch.object(p,'policy',return_value=real_policy),patch.object(p,'native_release',side_effect=[missing,{'annotations':saved['annotations']}]),patch.object(p,'protected_put',return_value={'uri':'gs://sdp-gcp-clouddeploy/source/fixed.tar.gz#1'}),patch.object(p.shutil,'which',return_value='C:/SDK/bin/gcloud.CMD'),patch.object(p.r,'command',return_value=b'{}') as command:
+    p.create_release(RECORD,REV,REFS,RELEASE,bundle,live)
+   args=command.call_args.args[0];self.assertEqual(args[0],'C:/SDK/bin/gcloud.CMD');self.assertIn('--disable-initial-rollout',args);self.assertFalse(any(x.startswith('--to-target') for x in args));self.assertFalse(any(x.startswith('--images') for x in args))
+   self.assertTrue((directory/'.local-validation/complete-promotion/review-152/release.intent.json').is_file())
  def test_existing_protected_object_collision_is_not_modified(self):
   live=Mock();live.get.return_value={'generation':'1','size':'5'};live.cloud.request.return_value=b'other'
   with patch.object(p.urllib.request,'build_opener') as opener:
