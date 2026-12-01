@@ -25,9 +25,17 @@ def release_name(release):
  p=policy();prefix='projects/'+p['project']+'/locations/'+p['region']+'/deliveryPipelines/'+p['pipeline']+'/releases/'
  require(re.fullmatch(re.escape(prefix)+r'[a-z][a-z0-9-]{0,62}',release or ''),'promotion_release_resource');return release.removeprefix(prefix)
 
-def reviewed(record,revision):
+def reviewed(record,revision,validator_revision=None):
+ validator_revision=validator_revision or revision
  w.reviewed(record,revision)
- with r.fetched(r.SDP,revision) as source:
+ if validator_revision!=revision:
+  # A validator correction must itself be canonical-main reviewed. It cannot
+  # replace the deployed policy, source profile, runtime validator or evidence.
+  c.reviewed(validator_revision)
+  with r.fetched(r.SDP,revision) as source:
+   for name in FILES:
+    if name!='deploy/online-shop/promotion.py':require((ROOT/name).read_bytes().replace(b'\r\n',b'\n')==source.blob(name),'deployment_promotion_contract_changed')
+ with r.fetched(r.SDP,validator_revision) as source:
   for name in FILES:require((ROOT/name).read_bytes().replace(b'\r\n',b'\n')==source.blob(name),'unreviewed_promotion_files')
  require(record['release_set_id']==policy()['release_set_id'],'unaccepted_promotion_release')
 
@@ -296,6 +304,13 @@ def target_snapshot(live,release,env):
  require(not live.pages(parent+'/deliveryPipelines/complete-shop/automations','automations'),'automatic_promotion_forbidden')
  return actual,configured
 
+def resolved_skaffold(skaf,env):
+ target(env)
+ require(set(skaf)=={'apiVersion','kind','metadata','build','manifests','deploy'} and skaf['apiVersion'] in ['skaffold/v4beta7','skaffold/v4beta14'] and skaf['kind']=='Config' and skaf['metadata']=={'name':'complete-shop-promotion'},'unexpected_resolved_skaffold')
+ # Skaffold adds this exact log presentation default. It changes no deployer,
+ # hooks, namespace, image or build behavior; reject all other additions.
+ require(skaf['build'] in ({},{'tagPolicy':{'gitCommit':{}},'local':{}}) and skaf['deploy'] in ({'kubectl':{}},{'kubectl':{},'logs':{'prefix':'container'}}) and skaf['manifests']=={'rawYaml':['/workspace/source/rendered/'+env+'/shop.json']},'unexpected_resolved_skaffold')
+
 def artifact_checks(live,actual,record,revision,refs,release,env):
  import yaml
  annotations=actual.get('annotations',{});require(annotations.get(PREFIX+'release-set-id')==record['release_set_id'] and annotations.get(PREFIX+'deployment-configuration')==revision and annotations.get(PREFIX+'producing-configuration')==record['configuration_revision'],'release_annotations')
@@ -304,7 +319,7 @@ def artifact_checks(live,actual,record,revision,refs,release,env):
  if len(docs)==1 and docs[0].get('kind')=='List':docs=docs[0]['items']
  inventory(docs,record,revision,refs,release,env);require(r.sha(r.canonical(docs))==annotations.get(PREFIX+'inventory-'+env),'immutable_inventory_commitment')
  raw,resolved=live.current_object(art['artifactUri'].rstrip('/')+'/'+art['skaffoldConfigPath']);skaf=yaml.safe_load(raw)
- require(skaf.get('build',{}) in ({},{'tagPolicy':{'gitCommit':{}},'local':{}}) and skaf.get('deploy')=={'kubectl':{}} and skaf['manifests']['rawYaml']==['/workspace/source/rendered/'+env+'/shop.json'],'unexpected_resolved_skaffold')
+ resolved_skaffold(skaf,env)
  return {'source':source,'rendered':manifest,'resolved_skaffold':resolved,'inventory':len(docs)}
 
 def approved_rollout(live,release,env):
@@ -393,16 +408,17 @@ def request_promotion(live,proof):
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('action',choices=['render','capacity','prepare','create-release','preflight','request','runtime','journey','accept'])
- for name in ['candidate','deployment-revision','release','environment','output-dir','bundle','snapshot','risk-object','risk-sha256','stage-acceptance','stage-acceptance-sha256','journey-dir']:
+ for name in ['candidate','deployment-revision','validator-revision','release','environment','output-dir','bundle','snapshot','risk-object','risk-sha256','stage-acceptance','stage-acceptance-sha256','journey-dir']:
   parser.add_argument('--'+name,required=name in ['candidate','deployment-revision','release'])
  args=parser.parse_args()
  try:
-  record=r.read(args.candidate);revision=args.deployment_revision;release=args.release;release_name(release)
+  record=r.read(args.candidate);revision=args.deployment_revision;validator_revision=args.validator_revision or revision;release=args.release;release_name(release)
+  require(validator_revision==revision or args.action in ['preflight','request','runtime','journey','accept'],'validator_override_cannot_create_release')
   if args.action in ['render','capacity']:
    require(re.fullmatch(r.SHA,revision or ''),'invalid_deployment_revision');value,refs=acceptance_module().plans_for(record)
    result=render(record,revision,refs,target(args.environment)) if args.action=='render' else capacity(r.read(args.snapshot),render(record,revision,refs,target(args.environment)),args.environment)
   else:
-   reviewed(record,revision);a=acceptance_module();value,refs=a.plans_for(record);c.validate_candidate(record,record['configuration_revision'],refs);live=Live(r.Cloud())
+   reviewed(record,revision,validator_revision);a=acceptance_module();value,refs=a.plans_for(record);c.validate_candidate(record,record['configuration_revision'],refs);live=Live(r.Cloud())
    if args.action=='prepare':authority(record,value,refs,live);result=source_bundle(record,revision,refs,release,args.output_dir)
    elif args.action=='create-release':authority(record,value,refs,live);result=create_release(record,revision,refs,release,args.bundle,live)
    elif args.action in ['preflight','request']:
@@ -414,6 +430,7 @@ def main():
     if args.action=='runtime':result=a.runtime(live.snapshot(),record,revision,refs,args.environment,release)
     elif args.action=='journey':result=a.owned_journey(live,record,revision,refs,args.environment,release,args.output_dir)
     else:result=a.accept(live,record,revision,refs,args.environment,release,args.journey_dir)
+  if isinstance(result,dict):result['validator_revision']=validator_revision
   print(json.dumps(result,sort_keys=True));return 0
  except (OSError,ValueError,KeyError,TypeError,AttributeError,StopIteration,subprocess.SubprocessError):
   print(json.dumps({'status':'BLOCKED','trusted':False,'reason':'promotion_contract_or_evidence_failed'}));return 3
