@@ -1,0 +1,2 @@
+# Native Cloud Deploy renders YAML. Operator dependency; no image build dependency.
+PyYAML==6.0.2

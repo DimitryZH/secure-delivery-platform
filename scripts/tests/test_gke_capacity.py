@@ -30,6 +30,10 @@ class GkeCapacityTests(unittest.TestCase):
         shop = re.search(r'^resource "google_container_node_pool" "complete_shop" \{.*?^\}',
                          (source / "complete-shop.tf").read_text(), re.M | re.S).group(0)
         (cls.root / "shop.tf").write_text(shop, encoding="utf-8")
+        promotion = (source / "complete-promotion.tf").read_text()
+        opt_in = re.search(r'^variable "complete_promotion_enabled" \{.*?^\}', promotion, re.M | re.S).group(0)
+        internal = re.search(r'^resource "google_container_node_pool" "complete_internal" \{.*?^\}', promotion, re.M | re.S).group(0)
+        (cls.root / "internal.tf").write_text(opt_in + "\n" + internal, encoding="utf-8")
         shutil.copyfile(REPO / "terraform/bootstrap/.terraform.lock.hcl", cls.root / ".terraform.lock.hcl")
         (cls.root / "fixture.tf").write_text('''terraform {
   required_providers {
@@ -64,9 +68,9 @@ resource "google_binary_authorization_policy" "application" {
         return subprocess.run(["terraform", "-chdir=" + str(cls.root), *args], env=cls.env,
                               capture_output=True, encoding="utf-8", errors="replace", timeout=90)
 
-    def plan(self, mode=None, separate=True, valid=True):
+    def plan(self, mode=None, separate=True, valid=True, promotion=False):
         values = {"project_id": "fixture-project", "deployment_operator_principal": "user:operator@example.test",
-                  "gke_create_separate_default_pool": separate}
+                  "gke_create_separate_default_pool": separate, "complete_promotion_enabled": promotion}
         if mode is not None:
             values["gke_capacity_mode"] = mode
         inputs = self.root / "inputs.tfvars.json"
@@ -124,6 +128,19 @@ resource "google_binary_authorization_policy" "application" {
 
     def test_historical_pause_is_rejected(self):
         self.plan("paused", separate=False, valid=False)
+
+    def test_optional_internal_pool_follows_manual_mode_without_other_changes(self):
+        running, paused = self.plan("running", promotion=True), self.plan("paused", promotion=True)
+        address = "google_container_node_pool.complete_internal[0]"
+        self.assertNotIn(address, self.plan("running"))
+        self.assertEqual(running[address]["after"]["node_config"][0]["machine_type"], "e2-standard-4")
+        for name in running:
+            before, after = running[name]["after"], paused[name]["after"]
+            if name.startswith("google_container_node_pool."):
+                self.assertEqual(before["node_count"], 1)
+                self.assertEqual(after["node_count"], 0)
+                before = dict(before, node_count=0)
+            self.assertEqual(before, after, name)
 
 
 if __name__ == "__main__":

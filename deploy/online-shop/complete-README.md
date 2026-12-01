@@ -7,6 +7,10 @@
 
 # Complete Online Shop in dev (issue #100)
 
+For controlled promotion of the accepted updated complete release, use the
+[Stage/Prod procedure and environment-specific risk assessment](promotion-README.md).
+Its implementation review evidence does not establish live Stage/Prod acceptance.
+
 Active workload: **Online Shop**. Sample-service is retired; any sample preservation or health observations below are **historical evidence only**, never a prerequisite for recovery, delivery or acceptance. Existing recorded runs retain their original results.
 
 The historical complete dev integration for [#100](https://github.com/DimitryZH/secure-delivery-platform/issues/100) used reviewed SDP `00e925e724808ac80f1313fb85da1c6b3ec19f3f`, application AML `89fd1cde8285761cc2a35dfb22d145adb2eed980` and Redis dependency contract `23b5b28de59e73fbfe2d4eff027f33bd82ae5e26`. The full application was deployed together; no service subset was promoted independently. See [sanitized validation](complete-validation.json).

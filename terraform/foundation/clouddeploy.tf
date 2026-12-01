@@ -4,7 +4,7 @@
 # Only dev is shared with Online Shop. Stage/prod were sample-only.
 # Retain the legacy dev description to avoid an unrelated target update.
 locals {
-  promotion_environments = ["dev"]
+  promotion_environments = var.complete_promotion_enabled ? ["dev", "stage", "prod"] : ["dev"]
 }
 
 resource "google_project_service" "clouddeploy" {
@@ -58,7 +58,7 @@ resource "google_clouddeploy_target" "environment" {
   project          = var.project_id
   location         = var.region
   name             = each.value
-  description      = "Sample service in the ${each.value} namespace; selected by the matching Skaffold profile."
+  description      = each.value == "dev" ? "Sample service in the dev namespace; selected by the matching Skaffold profile." : "Internal complete application demonstration in the ${each.value} namespace."
   require_approval = each.value != "dev"
 
   gke {

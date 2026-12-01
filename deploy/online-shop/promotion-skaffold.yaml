@@ -1,0 +1,16 @@
+apiVersion: skaffold/v4beta7
+kind: Config
+metadata:
+  name: complete-shop-promotion
+deploy:
+  kubectl: {}
+profiles:
+  - name: dev
+    manifests:
+      rawYaml: [rendered/dev/shop.json]
+  - name: stage
+    manifests:
+      rawYaml: [rendered/stage/shop.json]
+  - name: prod
+    manifests:
+      rawYaml: [rendered/prod/shop.json]

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "project": "sdp-gcp",
+  "region": "us-central1",
+  "cluster": "projects/sdp-gcp/locations/us-central1-a/clusters/secure-delivery-platform",
+  "pipeline": "complete-shop",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "environments": ["dev", "stage", "prod"],
+  "internal_targets": ["stage", "prod"],
+  "approval_required": ["stage", "prod"],
+  "workload_selector": {"delivery-capacity": "complete-shop-internal"},
+  "collector_cpu_request": "100m",
+  "isolation": "namespace_configuration_data_and_telemetry; shared trusted cluster, not a hostile-tenant network boundary"
+}

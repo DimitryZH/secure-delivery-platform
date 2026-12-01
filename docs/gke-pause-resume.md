@@ -10,6 +10,12 @@ using `gke_create_separate_default_pool=true`.
 | `running` | 1 node | 1 node |
 | `paused` | 0 nodes | 0 nodes |
 
+When the reviewed `complete_promotion_enabled=true` opt-in is active, the additional
+`shop-internal-capacity` pool follows the same counts (running 1, paused 0). Keep
+the opt-in enabled across lifecycle transitions: disabling it requests destruction,
+which its `prevent_destroy` guard rejects. The [promotion procedure](../deploy/online-shop/promotion-README.md)
+defines the initial capacity review; do not combine pool creation with a pause.
+
 Keep the selected mode explicitly in the environment's approved, ignored
 foundation var-file, outside generated roots. Separate-pool plans fail if the
 mode is omitted or null; unsupported strings fail validation. There is no implicit
@@ -55,7 +61,9 @@ checks performed by the Terraform mode validation.
    From the running baseline, expect exactly two in-place updates, only
    `node_count: 1 -> 0`, at `google_container_node_pool.existing_default` and
    `google_container_node_pool.complete_shop`. Expect zero creates, deletes,
-   replacements or imports. Stop for any other change.
+   replacements or imports. With the promotion opt-in already applied, expect a
+   third count-only update at `google_container_node_pool.complete_internal[0]`.
+   Stop for any other change.
 5. Apply only after explicit authorization of that exact saved plan and input
    provenance. Verify both pool sizes and managed instance group targets are zero,
    no worker VMs remain, and no conflicting GKE operation is active. Run a fresh
@@ -74,7 +82,8 @@ update the approved file and create a new plan.
    valid trusted artifacts/attestations, storage attachment and workload prerequisites.
 2. Set `gke_capacity_mode = "running"` in the same approved private file. Generate
    and review a **new full plan after the actual pause**, expecting only both
-   counts `0 -> 1`. A running plan made before pause is not a recovery plan.
+   counts `0 -> 1` (all three pools if the promotion opt-in is active). A running
+   plan made before pause is not a recovery plan.
 3. After separate apply authorization, apply the reviewed plan. Verify both nodes
    Ready, expected system controllers/DaemonSets, DNS, metrics, storage and workload
    health. Check Jobs/CronJobs for missed executions or backlog. Run a fresh full
