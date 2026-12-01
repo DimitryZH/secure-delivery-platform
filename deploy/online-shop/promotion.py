@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reviewed complete-release promotion; Dev's frozen delivery path stays unchanged."""
-import argparse,base64,copy,gzip,hashlib,importlib.util,io,json,os,re,ssl,subprocess,tarfile,urllib.error,urllib.parse,urllib.request
+import argparse,base64,copy,gzip,hashlib,importlib.util,io,json,os,re,shutil,ssl,subprocess,tarfile,urllib.error,urllib.parse,urllib.request
 from datetime import datetime,timedelta,timezone
 from itertools import product
 from pathlib import Path
@@ -258,7 +258,10 @@ def create_release(record,revision,refs,release,bundle,live):
  except urllib.error.HTTPError as error:
   if error.code!=404:raise
  obj=protected_put(live,r.policy()['project']+'-clouddeploy','source/complete-promotion/'+release_name(release)+'-'+r.sha(raw)+'.tar.gz',raw,False,root/'source.intent.json')
- args=['gcloud','deploy','releases','create',release_name(release),'--project='+policy()['project'],'--region='+policy()['region'],'--delivery-pipeline=complete-shop','--source='+obj['uri'].split('#')[0],'--gcs-source-staging-dir=gs://'+r.policy()['project']+'-clouddeploy/source','--skaffold-file=skaffold.yaml','--to-target=stage','--disable-initial-rollout','--annotations='+','.join(k+'='+v for k,v in saved['annotations'].items()),'--quiet','--format=json']
+ executable=shutil.which('gcloud');require(executable is not None,'gcloud_executable_unavailable')
+ # --to-target controls the automatic initial rollout and is mutually exclusive
+ # with disabling it. Stage is selected by the later approved rollout request.
+ args=[executable,'deploy','releases','create',release_name(release),'--project='+policy()['project'],'--region='+policy()['region'],'--delivery-pipeline=complete-shop','--source='+obj['uri'].split('#')[0],'--gcs-source-staging-dir=gs://'+r.policy()['project']+'-clouddeploy/source','--skaffold-file=skaffold.yaml','--disable-initial-rollout','--annotations='+','.join(k+'='+v for k,v in saved['annotations'].items()),'--quiet','--format=json']
  with (root/'release.intent.json').open('x') as f:json.dump(args,f);f.flush();os.fsync(f.fileno())
  try:r.command(args)
  except (OSError,subprocess.SubprocessError):native_release(live,release)  # Unknown response: lookup only.

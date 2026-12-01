@@ -26,7 +26,9 @@ Merge the implementation through canonical-main review before any live execution
 reachable from canonical main before obtaining cloud credentials. Run from those
 exact reviewed bytes. Offline rendering/tests are not deployment authorization.
 [Cloud Deploy release creation](https://docs.cloud.google.com/sdk/gcloud/reference/deploy/releases/create)
-supports selecting the initial target and disabling its rollout.
+uses `--disable-initial-rollout` alone. `--to-target` selects an automatic initial
+rollout and is mutually exclusive with disabling it. The subsequent reviewed
+rollout request explicitly selects Stage; Dev is not redeployed.
 
 ## Environment-specific risk decision
 
@@ -190,6 +192,16 @@ intent records, invent a replacement ID, edit API evidence or reuse another
 environment's snapshot. Resolve an absent outcome through the canonical recovery
 review before any new mutation. Risk acceptance does not override a failed trust,
 capacity, freshness, isolation or runtime check.
+
+For the initial #152 execution, the old bare SDK name failed to start on Windows;
+an absolute-path invocation then failed SDK argument validation before a release
+API request. Native lookup confirmed the fixed release absent. After this focused
+SDK correction merges, retain the rejected command, local error evidence and
+original intent hashes. Only with proven pre-API failure and a fresh native 404,
+archive the failed local source/release intents (never erase them), regenerate the
+bundle from the corrected canonical deployment revision, and reuse the same fixed
+release ID. Existing protected source objects remain untouched. This narrow
+recovery does not authorize resubmitting an unknown server-side create outcome.
 
 ## Evidence and remaining boundaries
 
