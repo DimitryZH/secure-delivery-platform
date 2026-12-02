@@ -203,6 +203,24 @@ bundle from the corrected canonical deployment revision, and reuse the same fixe
 release ID. Existing protected source objects remain untouched. This narrow
 recovery does not authorize resubmitting an unknown server-side create outcome.
 
+For an already created immutable release, `--deployment-revision` always remains
+the original protected source/render revision. A later narrowly scoped validator
+correction can be selected with `--validator-revision <merged-validator-sha>` for
+preflight/request/runtime/journey/accept only. Both revisions must be canonical-main
+reviewed. All promotion policy, Skaffold, operator requirements, accepted evidence
+and runtime acceptance code must still match the deployment revision; the current
+promotion program must exactly match the validator revision. Source/rendered bytes,
+inventory commitments and native release annotations remain bound to the original
+deployment revision. Never recreate/reannotate the release for a validator fix.
+Retain the reported validator revision separately alongside the held acceptance
+record and its unchanged deployment identity. A validator override cannot prepare
+or create source for a different deployment revision.
+
+Resolved Skaffold permits only the observed native `deploy.logs.prefix: container`
+presentation default in addition to `kubectl: {}`. The complete closed config
+rejects other deployers, hooks, namespace overrides, manifests and build artifacts.
+Native schema versions remain explicitly bounded; future defaults require review.
+
 ## Evidence and remaining boundaries
 
 Retain private native API observations, protected source/rendered generations,

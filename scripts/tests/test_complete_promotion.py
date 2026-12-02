@@ -130,6 +130,49 @@ class ApprovalTests(unittest.TestCase):
   live.pages.return_value=[{**self.pending(),'state':'SUCCEEDED','approvalState':'APPROVED'}];self.assertEqual(p.approved_rollout(live,RELEASE,'stage')['targetId'],'stage')
 
 class GuardTests(unittest.TestCase):
+ def test_native_resolved_logging_default_is_exactly_bounded(self):
+  native={'apiVersion':'skaffold/v4beta14','kind':'Config','metadata':{'name':'complete-shop-promotion'},'build':{'tagPolicy':{'gitCommit':{}},'local':{}},'manifests':{'rawYaml':['/workspace/source/rendered/stage/shop.json']},'deploy':{'kubectl':{},'logs':{'prefix':'container'}}}
+  p.resolved_skaffold(native,'stage')
+  for change in ['hooks','build','helm','namespace','manifest','logging','unknown']:
+   altered=copy.deepcopy(native)
+   if change=='hooks':altered['deploy']['kubectl']['hooks']={'before':[{'host':{'command':['unsafe']}}]}
+   elif change=='build':altered['build']['artifacts']=[{'image':'unsafe'}]
+   elif change=='helm':altered['deploy']['helm']={}
+   elif change=='namespace':altered['deploy']['kubectl']['defaultNamespace']='dev'
+   elif change=='manifest':altered['manifests']['rawYaml']=['/workspace/source/rendered/dev/shop.json']
+   elif change=='logging':altered['deploy']['logs']['extra']='unexpected'
+   else:altered['customActions']=[{'name':'unexpected'}]
+   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'unexpected_resolved_skaffold'):p.resolved_skaffold(altered,'stage')
+ def test_original_release_source_and_render_accept_native_default_without_rewrite(self):
+  with tempfile.TemporaryDirectory() as temporary:
+   directory=Path(temporary)/'bundle';saved=p.source_bundle(RECORD,REV,REFS,RELEASE,directory);source=(directory/'source.tar.gz').read_bytes();manifest=p.r.canonical({'apiVersion':'v1','kind':'List','items':p.rendered(RECORD,REV,REFS,RELEASE,'stage')})
+   native={'apiVersion':'skaffold/v4beta14','kind':'Config','metadata':{'name':'complete-shop-promotion'},'build':{'tagPolicy':{'gitCommit':{}},'local':{}},'manifests':{'rawYaml':['/workspace/source/rendered/stage/shop.json']},'deploy':{'kubectl':{},'logs':{'prefix':'container'}}}
+   actual={'annotations':saved['annotations'],'skaffoldConfigUri':'gs://fixture/source','targetArtifacts':{'stage':{'artifactUri':'gs://fixture/rendered','manifestPath':'manifest.yaml','skaffoldConfigPath':'skaffold.yaml'}}};live=Mock();live.current_object.side_effect=[(source,{'sha256':p.r.sha(source)}),(manifest,{}),(p.r.canonical(native),{})]
+   self.assertEqual(p.artifact_checks(live,actual,RECORD,REV,REFS,RELEASE,'stage')['inventory'],39);self.assertEqual((directory/'source.tar.gz').read_bytes(),source)
+   live.cloud.request.assert_not_called()
+ def test_separate_reviewed_validator_preserves_original_deployment_revision(self):
+  validator='e'*40
+  @contextmanager
+  def source(repository,revision):
+   obj=Mock();obj.blob.side_effect=lambda name:b'old-validator-code' if revision==REV and name=='deploy/online-shop/promotion.py' else (ROOT/name).read_bytes().replace(b'\r\n',b'\n');yield obj
+  with patch.object(p.w,'reviewed') as deployment_guard,patch.object(p.c,'reviewed') as validator_guard,patch.object(p.r,'fetched',source):
+   p.reviewed(RECORD,REV,validator);deployment_guard.assert_called_once_with(RECORD,REV);validator_guard.assert_called_once_with(validator)
+ def test_separate_validator_requires_main_review_and_frozen_deployment_contract(self):
+  validator='e'*40
+  @contextmanager
+  def source(repository,revision):
+   obj=Mock();obj.blob.side_effect=lambda name:(ROOT/name).read_bytes().replace(b'\r\n',b'\n') if not (revision==REV and name.endswith('promotion-policy-v1.json')) else b'changed';yield obj
+  with patch.object(p.w,'reviewed') as deployment_guard,patch.object(p.c,'reviewed') as validator_guard,patch.object(p.r,'fetched',source):
+   with self.assertRaisesRegex(ValueError,'deployment_promotion_contract_changed'):p.reviewed(RECORD,REV,validator)
+   deployment_guard.assert_called_once_with(RECORD,REV);validator_guard.assert_called_once_with(validator)
+ def test_unmerged_separate_validator_blocks_credentials(self):
+  argv=['promotion.py','request','--candidate','unused','--deployment-revision',REV,'--validator-revision','e'*40,'--release',RELEASE]
+  with patch.object(p.r,'read',return_value=RECORD),patch.object(p.w,'reviewed'),patch.object(p.c,'reviewed',side_effect=ValueError('not_canonical')),patch.object(p.r,'Cloud') as auth,patch.object(sys,'argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(p.main(),3)
+  auth.assert_not_called()
+ def test_validator_override_cannot_replace_release_source(self):
+  argv=['promotion.py','prepare','--candidate','unused','--deployment-revision',REV,'--validator-revision','e'*40,'--release',RELEASE]
+  with patch.object(p.r,'read',return_value=RECORD),patch.object(p,'reviewed') as guard,patch.object(p.r,'Cloud') as auth,patch.object(sys,'argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(p.main(),3)
+  guard.assert_not_called();auth.assert_not_called()
  def test_release_creation_resolves_sdk_and_disables_automatic_rollout(self):
   with tempfile.TemporaryDirectory() as temporary:
    directory=Path(temporary);bundle=directory/'bundle';saved=p.source_bundle(RECORD,REV,REFS,RELEASE,bundle);live=Mock();real_policy=p.policy()
