@@ -54,6 +54,13 @@ resource "google_clouddeploy_delivery_pipeline" "catalog_dev" {
   location    = var.region
   name        = "catalog-dev"
   description = "Reviewed catalog-v1 and independently trusted Collector, dev only."
+  suspended   = var.complete_unified_ownership_enabled
+  lifecycle {
+    precondition {
+      condition     = !var.complete_unified_ownership_enabled || var.complete_promotion_enabled
+      error_message = "Unified ownership requires the existing complete promotion pipeline."
+    }
+  }
   serial_pipeline {
     stages {
       target_id = google_clouddeploy_target.environment["dev"].name

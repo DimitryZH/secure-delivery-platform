@@ -4,6 +4,12 @@ variable "complete_promotion_enabled" {
   default     = false
 }
 
+variable "complete_unified_ownership_enabled" {
+  description = "Suspend new catalog-dev operations before reviewed complete-shop Dev ownership takeover. Historical releases are retained."
+  type        = bool
+  default     = false
+}
+
 locals {
   complete_internal_environments = var.complete_promotion_enabled ? toset(["stage", "prod"]) : toset([])
 }

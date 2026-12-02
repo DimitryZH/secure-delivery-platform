@@ -1,5 +1,9 @@
 # Controlled complete-release promotion (#152)
 
+For the subsequent single-release Dev → Stage → Prod ownership transition, use
+the [unified delivery procedure](unified-README.md). The #152 records below retain
+their original split-pipeline identities; they are not rewritten as #157 results.
+
 Status: **Stage and Prod accepted on 2026-12-02**, for the explicitly approved
 internal demonstration with synthetic data only. See [native promotion evidence](promotion-acceptance.json),
 [separate owner risk decisions](promotion-owner-risk-acceptance.json) and
