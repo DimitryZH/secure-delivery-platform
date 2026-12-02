@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "workflow": "unified-v1",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "pipeline": "complete-shop",
+  "retired_pipeline": "catalog-dev",
+  "order": [
+    "dev",
+    "stage",
+    "prod"
+  ],
+  "internal_node_selector": {
+    "kubernetes.io/os": "linux",
+    "kubernetes.io/arch": "amd64",
+    "iam.gke.io/gke-metadata-server-enabled": "true"
+  },
+  "bootstrap_evidence": "promotion-acceptance.json",
+  "bootstrap_sha256": "684ba456d63d69267bff540e9de5a0de0e20ef144c7bbf48493726f572fbf135"
+}

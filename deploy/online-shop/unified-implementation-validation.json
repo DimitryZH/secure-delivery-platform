@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "issue": 157,
+  "status": "implementation_review_only",
+  "base_revision": "82a90a8fa6162e96462ba36405c5b1d252e39ca9",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "implementation": {
+    "path": "unified.py / unified-acceptance.py / unified-edge.py",
+    "progression": [
+      "dev",
+      "stage",
+      "prod"
+    ],
+    "retired_writer": "catalog-dev retained and suspended after reviewed opt-in",
+    "new_writer": "existing complete-shop",
+    "historical_runtime_and_evidence_reused": true,
+    "stage_prod_native_approvals": "required separately; no approve action in CLI",
+    "existing_risk_decisions": "reuse per-environment/release-set scope; no new acceptance manufactured"
+  },
+  "validation": {
+    "unified_offline_regressions": "26 passed",
+    "existing_promotion_regressions": "25 passed",
+    "terraform_validate": "passed",
+    "default_disabled_full_control_plan": "No changes",
+    "opt_in_full_plan": {
+      "scope": "review preview only; fresh plan required after merge",
+      "sha256": "7addbc7c9e3a247060bc60adf3adfca7952c5ef0806fca929469a5bd808eb53a",
+      "creates": 0,
+      "updates": 1,
+      "deletes": 0,
+      "replacements": 0,
+      "only_change": "google_clouddeploy_delivery_pipeline.catalog_dev: suspended false -> true",
+      "private_operational_inputs_unchanged": true
+    },
+    "capacity_projection": {
+      "kind": "read-only current-node projection, not live deployment acceptance",
+      "existing_nodes": 3,
+      "new_nodes": 0,
+      "requests_limits_and_reserves_unchanged": true,
+      "placement": "Dev application selector unchanged; Stage/Prod applications and agents eligible across existing trusted nodes",
+      "additional_internal_agents": 4,
+      "additional_cpu_requests_m": 400,
+      "additional_memory_requests_mi": 2048,
+      "dev_then_stage_then_prod_full_overlap_fit": true,
+      "remaining_cpu_m_after_reserved_full_overlap": {
+        "dev": 566,
+        "stage": 366,
+        "prod": 166
+      },
+      "live_per_stage_preflight_required": true,
+      "later_pinned_dev_repeat_projection_guaranteed": false
+    },
+    "unchanged_frozen_trust_runtime_previous_release_files": 36
+  },
+  "execution": {
+    "infrastructure_applies": 0,
+    "new_clouddeploy_releases": 0,
+    "dev_rollouts": 0,
+    "stage_rollouts": 0,
+    "prod_rollouts": 0,
+    "native_approvals": 0,
+    "new_risk_acceptances": 0,
+    "image_builds": 0,
+    "retags": 0,
+    "signing_actions": 0,
+    "rollback_executed": false,
+    "issue_closed": false
+  },
+  "limitations": [
+    "Canonical-main implementation review/merge precedes all live execution of this path.",
+    "Broader Stage/Prod scheduling increases shared-node contention; existing limits/headroom remain and no hostile-tenant isolation is claimed.",
+    "The margin is small; a conservative later Dev repeat projection can fail. Future update/rollback capacity requires fresh assessment and potentially a focused correction.",
+    "Historical validators, releases and rollback artifacts remain unchanged; direct legacy writes will be intentionally suspended. A future rollback needing the old writer requires explicit reviewed single-writer handoff.",
+    "No #157 end-to-end runtime acceptance is asserted by these offline tests or review-only plans."
+  ]
+}
