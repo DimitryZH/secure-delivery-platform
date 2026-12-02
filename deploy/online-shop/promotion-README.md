@@ -1,8 +1,29 @@
 # Controlled complete-release promotion (#152)
 
-Status: **implementation review only**. No Stage/Prod risk acceptance, infrastructure
-apply, release creation, approval, promotion or runtime acceptance is recorded here.
-See [review evidence](promotion-implementation-validation.json). Refs #152.
+Status: **Stage and Prod accepted on 2026-12-02**, for the explicitly approved
+internal demonstration with synthetic data only. See [native promotion evidence](promotion-acceptance.json),
+[separate owner risk decisions](promotion-owner-risk-acceptance.json) and
+[infrastructure evidence](promotion-infrastructure-validation.json). The earlier
+[implementation review evidence](promotion-implementation-validation.json) remains
+historical. Refs #152.
+
+Both `stage-001` and `prod-001` received separate explicit owner instructions and
+native Cloud Deploy approvals within their fresh preflight windows, then reached
+SUCCEEDED. Each environment passed one 14-request shopping journey, exact runtime
+digests, health, Service/endpoint routing and native telemetry for all ten apps
+plus Redis metrics. Exact synthetic keys were removed and owned forwards closed.
+
+The original deployment revision remains `af116468ba6427676c661125024ae0421eac51e3`;
+the separately reviewed validator is `123a2f0ef629191d1d34cc95029e5d5262e8d1aa`.
+Dev retains its original `catalog-dev` release and deployment identity. Final
+observation: three Ready nodes, Dev 15 Ready Pods, Stage 13 and Prod 13, zero
+container restarts. All three environments remain running. Source, both promoted
+rendered manifests and both resolved Skaffold generations now have temporary holds;
+their bytes and generation identities are unchanged. Future execution still needs
+its own fresh canonical guards; holds do not waive freshness checks.
+
+No image was rebuilt, retagged or re-signed. Previous-release contracts and trust
+files remain unchanged. No live rollback was executed and Issue #152 remains open.
 
 ## Identity and review gates
 
@@ -36,6 +57,12 @@ The [Dev assessment](updated-dev-risk-assessment.md) remains the finding/source
 record, including catalog Critical/High counts 16/60 and frontend 14/60. Existing
 Dev owner acceptance covers only public demonstration Dev with synthetic data.
 It authorizes neither internal Stage nor internal Prod.
+
+For this execution, the owner separately accepted the documented Stage and Prod
+risks for this exact release-set; the generation-held decisions are summarized in
+the [owner record](promotion-owner-risk-acceptance.json). These scoped decisions do
+not grant production security approval, approve another release-set, or replace
+either mandatory native rollout approval.
 
 Stage and Prod use the same vulnerable binaries and reachable application handlers.
 Form parsing memory exhaustion (CVE-2025-61726), static-file Range CPU exhaustion

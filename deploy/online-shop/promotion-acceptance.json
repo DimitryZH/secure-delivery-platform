@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "issue": 152,
+  "status": "accepted_internal_demonstration",
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "deployment_revision": "af116468ba6427676c661125024ae0421eac51e3",
+  "validator_revision": "123a2f0ef629191d1d34cc95029e5d5262e8d1aa",
+  "cloud_deploy": {
+    "pipeline": "complete-shop",
+    "release": "trail-supply-152-47e32630",
+    "source_sha256": "385201c97ff41dca108e36b3b68c749e959eb9c5ca2219e963f0b683daa095ef",
+    "automatic_initial_rollout": false
+  },
+  "artifact_changes": {
+    "image_builds": 0,
+    "retags": 0,
+    "signing_actions": 0
+  },
+  "environments": {
+    "dev": {
+      "preserved": true,
+      "deployment_revision": "a0ddcd21157561b313f474cd0fac08a94ab9ac12",
+      "release": "projects/sdp-gcp/locations/us-central1/deliveryPipelines/catalog-dev/releases/trail-supply-dev-150-47e32630",
+      "final_ready_pods": 15,
+      "container_restarts": 0
+    },
+    "stage": {
+      "scope": "internal demonstration; synthetic data only",
+      "owner_risk_decision": {
+        "decision": "owner_accepted",
+        "decision_sha256": "d788243b652969587e2658e1c2984ead5133c4fb26291bdddc5ef22b2c320c28",
+        "protected_generation": "1796155093857318"
+      },
+      "preflight": {
+        "decision": "READY",
+        "observed_at": "2026-12-02T13:31:09.280756+00:00",
+        "valid_until": "2026-12-02T13:34:44.706939+00:00",
+        "inventory_resources": 39,
+        "capacity_ready": true,
+        "admission": "enforced"
+      },
+      "native_approval": {
+        "state": "APPROVED",
+        "approved_at": "2026-12-02T13:32:41.829718Z",
+        "within_fresh_preflight_window": true,
+        "audit_entry_id": "v46gvqe4odwg"
+      },
+      "rollout": {
+        "id": "stage-001",
+        "uid": "65b70229ed3f45a4922f194e30c95a5a",
+        "state": "SUCCEEDED",
+        "deploy_started_at": "2026-12-02T13:32:42.638999612Z",
+        "deploy_completed_at": "2026-12-02T13:33:49.246289Z"
+      },
+      "runtime": {
+        "configuration_data_telemetry_isolation": "passed",
+        "deployment_revision": "af116468ba6427676c661125024ae0421eac51e3",
+        "environment": "stage",
+        "hostile_tenant_network_boundary": false,
+        "members": {
+          "adservice": 1,
+          "cartservice": 1,
+          "catalog-collector": 1,
+          "checkoutservice": 1,
+          "currencyservice": 1,
+          "emailservice": 1,
+          "frontend": 1,
+          "paymentservice": 1,
+          "productcatalogservice": 1,
+          "recommendationservice": 1,
+          "redis-cart": 1,
+          "shippingservice": 1,
+          "shop-redis-metrics": 1
+        },
+        "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+        "runtime": "passed"
+      },
+      "security": {
+        "admission": "enforced",
+        "internal_routes": "verified",
+        "isolation": "namespace_configuration_data_and_telemetry; shared trusted cluster, not a hostile-tenant network boundary",
+        "namespace_identity": "verified",
+        "network_policy_enforcement": false,
+        "stdout_ownership": "verified"
+      },
+      "signals": {
+        "application_components": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "emailservice",
+          "frontend",
+          "paymentservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "shippingservice"
+        ],
+        "cross_service_edges": 14,
+        "environment": "stage",
+        "native_component_logs": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "emailservice",
+          "frontend",
+          "paymentservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "shippingservice"
+        ],
+        "redis_native_metrics": true,
+        "signals": "passed"
+      },
+      "journey": {
+        "browse_details_currency_cart_checkout_confirmation": true,
+        "environment": "stage",
+        "journey": "passed",
+        "requests": 14
+      },
+      "cleanup": {
+        "cleanup": "passed",
+        "environment": "stage",
+        "exact_synthetic_key_removed": true,
+        "other_keys_modified": false
+      },
+      "protected_acceptance": {
+        "generation": "1796218804926634",
+        "sha256": "44229d586de4bf7bf6e564537f304e3fff6059a2befbd616bdab792eda84b388",
+        "size": 2271,
+        "temporaryHold": true
+      },
+      "accepted_at": "2026-12-02T13:40:04.792448+00:00"
+    },
+    "prod": {
+      "scope": "internal demonstration; synthetic data only",
+      "owner_risk_decision": {
+        "decision": "owner_accepted",
+        "decision_sha256": "50b11488b484c173b773a562a1f999f8923c8f8ca5af7f15192531f8e9143769",
+        "protected_generation": "1796155095296603"
+      },
+      "preflight": {
+        "decision": "READY",
+        "observed_at": "2026-12-02T13:47:13.933549+00:00",
+        "valid_until": "2026-12-02T13:50:44.079381+00:00",
+        "inventory_resources": 39,
+        "capacity_ready": true,
+        "admission": "enforced"
+      },
+      "native_approval": {
+        "state": "APPROVED",
+        "approved_at": "2026-12-02T13:48:34.401360Z",
+        "within_fresh_preflight_window": true,
+        "audit_entry_id": "1eik4ine10ggv"
+      },
+      "rollout": {
+        "id": "prod-001",
+        "uid": "2cbe6773d78740ad8c2c648ed9c81939",
+        "state": "SUCCEEDED",
+        "deploy_started_at": "2026-12-02T13:48:35.125667683Z",
+        "deploy_completed_at": "2026-12-02T13:49:38.163477Z"
+      },
+      "runtime": {
+        "configuration_data_telemetry_isolation": "passed",
+        "deployment_revision": "af116468ba6427676c661125024ae0421eac51e3",
+        "environment": "prod",
+        "hostile_tenant_network_boundary": false,
+        "members": {
+          "adservice": 1,
+          "cartservice": 1,
+          "catalog-collector": 1,
+          "checkoutservice": 1,
+          "currencyservice": 1,
+          "emailservice": 1,
+          "frontend": 1,
+          "paymentservice": 1,
+          "productcatalogservice": 1,
+          "recommendationservice": 1,
+          "redis-cart": 1,
+          "shippingservice": 1,
+          "shop-redis-metrics": 1
+        },
+        "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+        "runtime": "passed"
+      },
+      "security": {
+        "admission": "enforced",
+        "internal_routes": "verified",
+        "isolation": "namespace_configuration_data_and_telemetry; shared trusted cluster, not a hostile-tenant network boundary",
+        "namespace_identity": "verified",
+        "network_policy_enforcement": false,
+        "stdout_ownership": "verified"
+      },
+      "signals": {
+        "application_components": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "emailservice",
+          "frontend",
+          "paymentservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "shippingservice"
+        ],
+        "cross_service_edges": 14,
+        "environment": "prod",
+        "native_component_logs": [
+          "adservice",
+          "cartservice",
+          "checkoutservice",
+          "currencyservice",
+          "emailservice",
+          "frontend",
+          "paymentservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "shippingservice"
+        ],
+        "redis_native_metrics": true,
+        "signals": "passed"
+      },
+      "journey": {
+        "browse_details_currency_cart_checkout_confirmation": true,
+        "environment": "prod",
+        "journey": "passed",
+        "requests": 14
+      },
+      "cleanup": {
+        "cleanup": "passed",
+        "environment": "prod",
+        "exact_synthetic_key_removed": true,
+        "other_keys_modified": false
+      },
+      "protected_acceptance": {
+        "generation": "1796219799737206",
+        "sha256": "494bc078c35f3e535e8eb2e28fff6492b96f5a368fa26c9536e347e3c1081fac",
+        "size": 2265,
+        "temporaryHold": true
+      },
+      "accepted_at": "2026-12-02T13:56:39.639663+00:00"
+    }
+  },
+  "final_observation": {
+    "observed_at": "2026-12-02T13:57:27.438256+00:00",
+    "ready_nodes": 3,
+    "environments": {
+      "dev": {
+        "ready_pods": 15,
+        "container_restarts": 0,
+        "actual_images": {
+          "adservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice@sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+          "cartservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice@sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+          "catalog-collector": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+          "checkoutservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice@sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+          "currencyservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice@sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+          "emailservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice@sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+          "frontend": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+          "paymentservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice@sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+          "productcatalogservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+          "recommendationservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice@sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+          "redis-cart": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart@sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+          "shippingservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice@sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+          "shop-redis-metrics": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee"
+        }
+      },
+      "stage": {
+        "ready_pods": 13,
+        "container_restarts": 0,
+        "actual_images": {
+          "adservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice@sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+          "cartservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice@sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+          "catalog-collector": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+          "checkoutservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice@sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+          "currencyservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice@sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+          "emailservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice@sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+          "frontend": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+          "paymentservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice@sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+          "productcatalogservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+          "recommendationservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice@sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+          "redis-cart": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart@sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+          "shippingservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice@sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+          "shop-redis-metrics": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee"
+        }
+      },
+      "prod": {
+        "ready_pods": 13,
+        "container_restarts": 0,
+        "actual_images": {
+          "adservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-adservice@sha256:594588e46058cf49e88e8a6cb1916fcc9c1a52cac97aa6b29ee1d64fb729fb4a",
+          "cartservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-cartservice@sha256:5bcc560a97d6dd782aa713698ebcb5dc5622bc19d73671ab72c09c1632a31bc8",
+          "catalog-collector": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee",
+          "checkoutservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-checkoutservice@sha256:7929e0bb1aa3e334d396b8b78986304be0b929c0c9535a6af64774e677772358",
+          "currencyservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-currencyservice@sha256:1456a010b14830edb278f4a90309aad381ca13b60356cbbde7fb023fd640862d",
+          "emailservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-emailservice@sha256:b44fa5d11f0bcdc94ef8bdf2fcff00511b086b5d4c137c51e0fd24003e02ddf0",
+          "frontend": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-frontend@sha256:c50aa8628b6e78772f505e4f8f0f07f3b92b756cb8757357a78fc32bb4d1e2e1",
+          "paymentservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-paymentservice@sha256:95bde6fcfca95bffc221732599b11368ea7e3825db075482bfa13ecdc4d56578",
+          "productcatalogservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-productcatalogservice@sha256:c6442614949121494977e584488878cd9184ac2e8a68aeaf7a3ca900a3c97064",
+          "recommendationservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-recommendationservice@sha256:2c740cea5e5f85c11cceb69f8e57888772dd6bded2c574e9e5c10dabf7736903",
+          "redis-cart": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/redis-cart@sha256:1cf73a2f04808e55a8bd2f5706c2aa0ebb0f71938f93deb7af79f48311cd5cb9",
+          "shippingservice": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/online-shop-shippingservice@sha256:4da90c668b64cef71b4fa1cefa2fce1e4d30afc0da5c87c2c7e7e1be782e2522",
+          "shop-redis-metrics": "us-central1-docker.pkg.dev/sdp-gcp/secure-delivery/otelcol-contrib@sha256:ac0bb9cdc844b55d2fd2655d03e596243787d6a8c52dd408b1dc96dd1bd372ee"
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Stage and Prod are internal demonstration environments with synthetic data only; explicit environment owner decisions do not grant production security approval or a blanket vulnerability exception.",
+    "Shared-cluster namespace configuration, data and telemetry separation is not hostile-tenant network segmentation; NetworkPolicy is not enforced.",
+    "Internal Services have no public HTTPS/Cloud Armor edge. Existing Dev HTTPS/Armor and synthetic monitoring were preserved.",
+    "Existing telemetry infrastructure and environment dashboards are reused. No continuous internal Stage/Prod synthetic runner was added.",
+    "Known Collector exporter timeout/loss uncertainty remains; the accepted native signals do not establish loss-free telemetry.",
+    "No live rollback or advanced deployment strategy was executed; previous trusted-release contracts remain unchanged."
+  ],
+  "recommendation": "GO for the explicitly approved internal demonstration Stage and Prod; no production security approval",
+  "issue_closed": false,
+  "rollback_executed": false,
+  "preservation": {
+    "previous_release_set_id": "sha256:f8b585b4334eddb2a7e4962ca54bfbdbc7fb96e7751083c57d3d3924f7459f25",
+    "previous_release_dispatcher_and_contract": "unchanged",
+    "new_infrastructure_changes_after_morning_resume": 0,
+    "all_three_environments_left_running": true,
+    "unchanged_existing_trust_deployment_rollback_files": 32
+  },
+  "release_artifact_protection": [
+    {
+      "used_by": [
+        "stage/rendered"
+      ],
+      "generation": "1796156366676205",
+      "sha256": "8c1b6e15f57c81be1781050683220420c9cfc229d2eaa45047eef79d87a00727",
+      "size": 146409,
+      "temporaryHold": true,
+      "observed_at": "2026-12-02T13:57:26.801277+00:00"
+    },
+    {
+      "used_by": [
+        "stage/resolved_skaffold"
+      ],
+      "generation": "1796156366658044",
+      "sha256": "f3651ed7dd244c520fcce772b7fd2b6e01d269d8ce75a82bed35f0962bfd8224",
+      "size": 258,
+      "temporaryHold": true,
+      "observed_at": "2026-12-02T13:57:28.093421+00:00"
+    },
+    {
+      "used_by": [
+        "stage/source",
+        "prod/source"
+      ],
+      "generation": "1796156346296586",
+      "sha256": "385201c97ff41dca108e36b3b68c749e959eb9c5ca2219e963f0b683daa095ef",
+      "size": 27996,
+      "temporaryHold": true,
+      "observed_at": "2026-12-02T13:57:29.483981+00:00"
+    },
+    {
+      "used_by": [
+        "prod/rendered"
+      ],
+      "generation": "1796156365036929",
+      "sha256": "c310cf57369d2a8ee2f88ece158122b78daff19d7025cb4dfff4ab40ecdc5e3b",
+      "size": 146205,
+      "temporaryHold": true,
+      "observed_at": "2026-12-02T13:57:31.117563+00:00"
+    },
+    {
+      "used_by": [
+        "prod/resolved_skaffold"
+      ],
+      "generation": "1796156364985854",
+      "sha256": "9af602a8e0cb58087a3392e36e0dc2c165789c6da923cdc8dc7e760f592121c5",
+      "size": 257,
+      "temporaryHold": true,
+      "observed_at": "2026-12-02T13:57:32.361058+00:00"
+    }
+  ]
+}

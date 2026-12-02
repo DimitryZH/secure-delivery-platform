@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "issue": 152,
+  "release_set_id": "sha256:47e32630757d416227fc8359981c65a5529b5a830af4276823fbb19c4b8a5ca3",
+  "environments": {
+    "stage": {
+      "decision": "owner_accepted",
+      "scope": "internal demonstration; synthetic data only; shared trusted cluster",
+      "accepted_at": "2026-12-01T19:58:14.176160+00:00",
+      "decision_sha256": "d788243b652969587e2658e1c2984ead5133c4fb26291bdddc5ef22b2c320c28",
+      "protected_generation": "1796155093857318",
+      "temporary_hold": true,
+      "approval_reference": "Explicit environment-specific owner instruction for Issue #152 execution, 2026-12-01",
+      "native_deployment_approval": "separate mandatory gate"
+    },
+    "prod": {
+      "decision": "owner_accepted",
+      "scope": "internal demonstration; synthetic data only; shared trusted cluster",
+      "accepted_at": "2026-12-01T19:58:15.647980+00:00",
+      "decision_sha256": "50b11488b484c173b773a562a1f999f8923c8f8ca5af7f15192531f8e9143769",
+      "protected_generation": "1796155095296603",
+      "temporary_hold": true,
+      "approval_reference": "Explicit environment-specific owner instruction for Issue #152 execution, 2026-12-01",
+      "native_deployment_approval": "separate mandatory gate"
+    }
+  },
+  "accepted_risks": [
+    "Previously documented reachable vulnerable handlers and compiler uncertainty in the same immutable binaries.",
+    "Shared-cluster availability and lateral-access risk; no enforced NetworkPolicy or hostile-tenant network boundary.",
+    "Internal HTTP Services have no public TLS/Cloud Armor edge.",
+    "Existing Collector exporter timeout/loss uncertainty."
+  ],
+  "exclusions": [
+    "Not production security approval.",
+    "Not a blanket vulnerability exception.",
+    "Does not authorize a different release-set or environment.",
+    "Does not waive admission, artifact trust, capacity, freshness, runtime or native deployment approval controls."
+  ]
+}
