@@ -1,26 +1,49 @@
 # Unified complete-shop progression (#157)
 
-Status: #158 and #159 merged. The held baseline passed and a fresh full Terraform
-plan applied only the legacy writer suspension; its full control plan reported
-no changes. Release `trail-supply-157-47e32630` rendered successfully for all three
-targets. Fresh Dev preflight passed with #159's validator; `dev-001` SUCCEEDED
-(UID `d5ee24bf809a45e48847a2c648ae5f01`, no native approval required).
-Dev journey then stopped before checkout: the runtime validator treated the
-DaemonSet controller's native per-node affinity as template drift. Execution is
-paused for canonical-main review of that focused validator correction. Stage/Prod
-remain on their accepted historical release. This is not runtime acceptance. The original
-[implementation review evidence](unified-implementation-validation.json) remains
-historical.
+Status: **Dev, Stage and Prod accepted on 2026-12-03** through one release,
+`trail-supply-157-47e32630`, in the existing `complete-shop` pipeline. All three
+rollouts SUCCEEDED sequentially; Stage and Prod received separate explicit owner
+instructions and native approvals within fresh READY windows. See the
+[sanitized end-to-end acceptance](unified-acceptance.json). The original
+[implementation review evidence](unified-implementation-validation.json) and
+historical #150/#152 evidence retain their original identities and results.
 Refs #157.
 
-After the affinity correction merges, reuse the existing held baseline, source
-bundle, release and successful Dev rollout. Preserve deployment revision
-`1f1bfde3fd39195e5c876d69fea2d7fd8ea3f327`; pass the correction's canonical merge
-revision separately as `--validator-revision`. Resume with Dev `journey`, then
-`accept`; no checkout was performed by the blocked journey. Do not repeat the
-baseline, Terraform apply, source preparation, release creation or Dev rollout.
-Stage and Prod still require their separate pending native
-approvals and the new same-release predecessor acceptances.
+Deployment revision remains `1f1bfde3fd39195e5c876d69fea2d7fd8ea3f327`.
+The separately reviewed validator revision is
+`fa724db8f2285cbc305cb07ed8b569f062ac07f2` (#160). The #159 correction was used for
+the successful Dev request; subsequent acceptance and Stage/Prod execution used
+#160. Neither correction recreated source, baseline, release or completed rollout.
+
+| Target | Rollout | Native approval | Approval audit entry | Acceptance |
+| --- | --- | --- | --- | --- |
+| Dev | `dev-001` | DOES_NOT_NEED_APPROVAL | Not applicable | PASSED |
+| Stage | `stage-001` | APPROVED | `hi8z20e4x895` | PASSED |
+| Prod | `prod-001` | APPROVED | `16s23rce1we0f` | PASSED |
+
+Each environment passed exact image/identity/configuration checks, a bounded
+14-request storefront/catalog/cart/checkout journey, exact synthetic-key cleanup,
+native traces/logs for all ten application components and native Redis metrics.
+Same-release held Dev acceptance preceded Stage, and both held Dev/Stage proofs
+preceded Prod. Naturally scheduled Dev synthetic and HTTPS monitoring passed after
+each rollout; no manual monitor trigger or checkout replay was used for telemetry.
+
+Final readback observed three Ready nodes and 15 Ready Pods with zero container
+restarts in each namespace. All three namespaces use identical pinned image
+digests. Binary Authorization, public Dev HTTPS/Cloud Armor and the original
+edge/monitoring fingerprints and namespace/controller UIDs were preserved.
+Stage/Prod remain internal. The baseline, three acceptance records and seven
+existing source/rendered/resolved artifact generations are held; artifact bytes
+and generations did not change.
+
+The fresh Terraform ownership transition changed only `catalog-dev.suspended`
+from false to true; the full control plan reported No changes. `complete-shop`
+is the sole active writer, without automations. No VM, IAM or monitoring resources
+were added or replaced. No image was rebuilt, retagged or re-signed. All three
+environments are left running; Issue #157 remains open and no rollback was run.
+GO applies only to the existing environment-specific demonstration/synthetic-data
+risk decisions for this exact release-set. The capacity, shared-cluster and
+telemetry limitations below still apply; this is not production security approval.
 
 ## Ownership and immutable identities
 
