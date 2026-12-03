@@ -1,22 +1,25 @@
 # Unified complete-shop progression (#157)
 
-Status: #158 merged; execution paused at the canonical-main review gate for a
-focused preservation-validator correction. The held baseline passed and a fresh
-full Terraform plan applied only the legacy writer suspension; its full control
-plan reported no changes. Release `trail-supply-157-47e32630` rendered successfully
-for all three targets. Dev preflight failed before any rollout was created because
-the controller-UID comparison shadowed the edge result used in its return value.
-This is not runtime acceptance. The original
+Status: #158 and #159 merged. The held baseline passed and a fresh full Terraform
+plan applied only the legacy writer suspension; its full control plan reported
+no changes. Release `trail-supply-157-47e32630` rendered successfully for all three
+targets. Fresh Dev preflight passed with #159's validator; `dev-001` SUCCEEDED
+(UID `d5ee24bf809a45e48847a2c648ae5f01`, no native approval required).
+Dev journey then stopped before checkout: the runtime validator treated the
+DaemonSet controller's native per-node affinity as template drift. Execution is
+paused for canonical-main review of that focused validator correction. Stage/Prod
+remain on their accepted historical release. This is not runtime acceptance. The original
 [implementation review evidence](unified-implementation-validation.json) remains
 historical.
 Refs #157.
 
-After the correction merges, reuse the existing held baseline, source bundle and
-release. Preserve deployment revision
+After the affinity correction merges, reuse the existing held baseline, source
+bundle, release and successful Dev rollout. Preserve deployment revision
 `1f1bfde3fd39195e5c876d69fea2d7fd8ea3f327`; pass the correction's canonical merge
-revision separately as `--validator-revision`. Resume with a fresh Dev `request`
-preflight. Do not repeat the baseline, Terraform apply, source preparation or
-release creation. Stage and Prod still require their separate pending native
+revision separately as `--validator-revision`. Resume with Dev `journey`, then
+`accept`; no checkout was performed by the blocked journey. Do not repeat the
+baseline, Terraform apply, source preparation, release creation or Dev rollout.
+Stage and Prod still require their separate pending native
 approvals and the new same-release predecessor acceptances.
 
 ## Ownership and immutable identities
@@ -104,6 +107,17 @@ Keep this deployment revision fixed after source creation. A separately merged
 all other frozen contracts must still match the deployment revision. It cannot
 create a baseline or replacement source. Raw records, sessions, credentials and
 operator paths stay in ignored private storage.
+
+The validator override may update `unified.py` and `unified-acceptance.py` only
+when both match the reviewed validator revision on canonical main. All remaining
+deployment contracts, including edge checks, policy and rendered source inputs,
+remain bound to the original deployment revision. For DaemonSet children, runtime
+accepts only Kubernetes' exact native affinity form: one `metadata.name In` field
+matching the Pod's actual node, no additional terms/preferences, and one controlling
+DaemonSet owner reference matching the observed controller UID. Its template must
+retain the reviewed node selector and no affinity. Deployment affinity is still
+compared exactly; eligible-node, health and complete agent-coverage gates remain.
+See the [Kubernetes DaemonSet scheduling contract](https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/#how-daemon-pods-are-scheduled).
 
 1. `baseline --output-dir <new-private-directory>` verifies accepted artifacts and
    current historical runtime/ownership, Dev edge and monitoring, then creates a
