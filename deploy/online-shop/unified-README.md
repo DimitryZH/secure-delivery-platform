@@ -1,9 +1,23 @@
 # Unified complete-shop progression (#157)
 
-Status: implementation review only. No #157 Cloud Deploy release or rollout has
-been created, no native approval has been performed and no infrastructure apply
-has been attempted. See [review evidence](unified-implementation-validation.json).
+Status: #158 merged; execution paused at the canonical-main review gate for a
+focused preservation-validator correction. The held baseline passed and a fresh
+full Terraform plan applied only the legacy writer suspension; its full control
+plan reported no changes. Release `trail-supply-157-47e32630` rendered successfully
+for all three targets. Dev preflight failed before any rollout was created because
+the controller-UID comparison shadowed the edge result used in its return value.
+This is not runtime acceptance. The original
+[implementation review evidence](unified-implementation-validation.json) remains
+historical.
 Refs #157.
+
+After the correction merges, reuse the existing held baseline, source bundle and
+release. Preserve deployment revision
+`1f1bfde3fd39195e5c876d69fea2d7fd8ea3f327`; pass the correction's canonical merge
+revision separately as `--validator-revision`. Resume with a fresh Dev `request`
+preflight. Do not repeat the baseline, Terraform apply, source preparation or
+release creation. Stage and Prod still require their separate pending native
+approvals and the new same-release predecessor acceptances.
 
 ## Ownership and immutable identities
 

@@ -230,12 +230,12 @@ def baseline(live,record,revision,refs,release,output):
 def preservation(live,record,revision,refs,uri,sha,release,*,deployment_binding=False):
  raw,obj=live.object(uri,sha,held=True);held=r.decode(raw)
  require(held['version']==1 and held['workflow']=='unified-v1' and held['release']==release and held['release_set_id']==record['release_set_id'] and held['deployment_revision']==revision and held['bootstrap_sha256']==policy()['bootstrap_sha256'],'transition_baseline_binding')
- observed=edge_module().observe(live,record,revision,refs,runtime=True,deployment_binding=deployment_binding);require(observed['fingerprint']==held['edge_monitoring']['fingerprint'],'dev_edge_or_monitoring_config_changed')
+ edge_observation=edge_module().observe(live,record,revision,refs,runtime=True,deployment_binding=deployment_binding);require(edge_observation['fingerprint']==held['edge_monitoring']['fingerprint'],'dev_edge_or_monitoring_config_changed')
  namespaces=live.kube('/api/v1/namespaces')['items'];require(all(next(x['metadata']['uid'] for x in namespaces if x['metadata']['name']==env)==uid for env,uid in held['namespace_uids'].items()),'namespace_recreated')
  for field in ['deployments','daemonsets']:
   rows=live.kube('/apis/apps/v1/'+field)['items'];observed={field+'/'+x['metadata']['namespace']+'/'+x['metadata']['name']:x['metadata']['uid'] for x in rows if x['metadata'].get('namespace') in ENVS}
   require(observed=={k:v for k,v in held['controller_uids'].items() if k.startswith(field+'/')},'controller_replaced_during_ownership_transition')
- return {'preservation':'passed','baseline':obj,'edge':'passed','monitoring_config':'unchanged','fingerprint':observed['fingerprint'],'https_check_id':observed['https_check_id']}
+ return {'preservation':'passed','baseline':obj,'edge':'passed','monitoring_config':'unchanged','fingerprint':edge_observation['fingerprint'],'https_check_id':edge_observation['https_check_id']}
 
 def predecessors(live,record,revision,refs,release,env,previous):
  result=[]

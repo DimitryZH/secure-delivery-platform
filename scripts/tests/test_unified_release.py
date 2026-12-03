@@ -148,6 +148,22 @@ class Gates(unittest.TestCase):
   live.get.assert_not_called()
 
 class Edge(unittest.TestCase):
+ def test_preservation_returns_edge_identity_after_controller_uid_checks(self):
+  edge_result={'fingerprint':'fixed-edge','https_check_id':'original-https'}
+  held={'version':1,'workflow':'unified-v1','release':RELEASE,'release_set_id':RECORD['release_set_id'],'deployment_revision':REV,'bootstrap_sha256':u.policy()['bootstrap_sha256'],'edge_monitoring':edge_result,'namespace_uids':{e:e+'-uid' for e in u.ENVS},'controller_uids':{'deployments/dev/frontend':'frontend-uid','daemonsets/stage/catalog-collector':'collector-uid'}}
+  resources={'/api/v1/namespaces':{'items':[{'metadata':{'name':e,'uid':e+'-uid'}} for e in u.ENVS]},'/apis/apps/v1/deployments':{'items':[{'metadata':{'namespace':'dev','name':'frontend','uid':'frontend-uid'}}]},'/apis/apps/v1/daemonsets':{'items':[{'metadata':{'namespace':'stage','name':'catalog-collector','uid':'collector-uid'}}]}}
+  live=Mock();live.object.side_effect=lambda *args,**kwargs:(u.r.canonical(held),{'temporaryHold':True});live.kube.side_effect=lambda path:copy.deepcopy(resources[path])
+  with patch.object(u,'edge_module',return_value=Mock(observe=Mock(return_value=edge_result))):
+   result=u.preservation(live,RECORD,REV,REFS,'held-baseline','digest',RELEASE)
+   self.assertEqual(result['preservation'],'passed');self.assertEqual(result['fingerprint'],'fixed-edge');self.assertEqual(result['https_check_id'],'original-https')
+   resources['/apis/apps/v1/daemonsets']['items'][0]['metadata']['uid']='replacement'
+   with self.assertRaisesRegex(ValueError,'controller_replaced_during_ownership_transition'):u.preservation(live,RECORD,REV,REFS,'held-baseline','digest',RELEASE)
+   resources['/apis/apps/v1/daemonsets']['items'][0]['metadata']['uid']='collector-uid'
+   resources['/api/v1/namespaces']['items'][0]['metadata']['uid']='replacement'
+   with self.assertRaisesRegex(ValueError,'namespace_recreated'):u.preservation(live,RECORD,REV,REFS,'held-baseline','digest',RELEASE)
+   resources['/api/v1/namespaces']['items'][0]['metadata']['uid']='dev-uid';held['edge_monitoring']={'fingerprint':'changed'}
+   with self.assertRaisesRegex(ValueError,'dev_edge_or_monitoring_config_changed'):u.preservation(live,RECORD,REV,REFS,'held-baseline','digest',RELEASE)
+
  def test_native_edge_adapter_preserves_enforced_controls_and_known_api_defaults(self):
   from test_complete_shop import CompleteTests
   fixture=CompleteTests().endpoint_fixture({'observed_at':datetime.now(timezone.utc).isoformat(),'evidence_ref':'fixture'},datetime.now(timezone.utc));accepted=u.r.read(ROOT/'deploy/online-shop/updated-dev-acceptance.json')['synthetic_monitor'];fixture['armor']['fingerprint']='fixed'
