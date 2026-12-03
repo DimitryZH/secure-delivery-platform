@@ -18,9 +18,11 @@ def policy():
 def reviewed(record,revision,validator_revision=None):
  validator_revision=validator_revision or revision;base.reviewed(record,revision,validator_revision)
  if validator_revision!=revision:
+  # Reviewed runtime-validator fixes may interpret native API fields without
+  # replacing the immutable source, policy, edge checks or historical contracts.
   with r.fetched(r.SDP,revision) as source:
    for name in FILES:
-    if name!='deploy/online-shop/unified.py':require((ROOT/name).read_bytes().replace(b'\r\n',b'\n')==source.blob(name),'unified_deployment_contract_changed')
+    if name not in ['deploy/online-shop/unified.py','deploy/online-shop/unified-acceptance.py']:require((ROOT/name).read_bytes().replace(b'\r\n',b'\n')==source.blob(name),'unified_deployment_contract_changed')
  with r.fetched(r.SDP,validator_revision) as source:
   for name in FILES:require((ROOT/name).read_bytes().replace(b'\r\n',b'\n')==source.blob(name),'unreviewed_unified_files')
  policy()

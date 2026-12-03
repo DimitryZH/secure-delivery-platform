@@ -12,6 +12,19 @@ def plans_for(record):
  with r.fetched(r.AML,r.REVISION) as source:
   value=c.plans(source);return value,c.references(source,value)
 
+def runtime_affinity(pod,desired,observed):
+ """DaemonSet controller pins each child to its node; accept only that native form."""
+ spec=pod['spec'];wanted=desired['spec']['template']['spec']
+ if desired['kind']!='DaemonSet':
+  require(spec.get('affinity')==wanted.get('affinity'),'runtime_affinity_changed');return
+ require(wanted.get('affinity') is None and observed is not None and observed['metadata'].get('uid'),'daemonset_controller_identity')
+ require(observed['spec']['template']['spec'].get('affinity') is None and observed['spec']['template']['spec'].get('nodeSelector')==wanted['nodeSelector'],'daemonset_template_placement_changed')
+ node=spec.get('nodeName');require(isinstance(node,str) and node,'daemonset_node_binding')
+ native={'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchFields':[{'key':'metadata.name','operator':'In','values':[node]}]}]}}}
+ require(spec.get('affinity')==native,'daemonset_native_affinity_changed')
+ owners=pod['metadata'].get('ownerReferences',[])
+ require(len(owners)==1 and all(owners[0].get(k)==v for k,v in {'apiVersion':'apps/v1','kind':'DaemonSet','name':desired['metadata']['name'],'uid':observed['metadata']['uid'],'controller':True}.items()),'daemonset_pod_owner_mismatch')
+
 def runtime(snapshot,record,revision,refs,environment,release):
  require(environment in p.ENVS,'internal_environment_required');expected=p.rendered(record,revision,refs,release,environment)
  controllers={d['metadata']['name']:d for d in expected if d['kind'] in ['Deployment','DaemonSet']};nodes={x['metadata']['name']:x for x in snapshot['nodes']['items']};counts={name:0 for name in controllers};agents=set();appnodes=set()
@@ -29,7 +42,9 @@ def runtime(snapshot,record,revision,refs,environment,release):
   require(actual['image']==wanted['image'] and status['imageID'].removeprefix('docker-pullable://')==wanted['image'] and status['ready'] is True and status['name']==actual['name'],'runtime_digest_or_readiness')
   for key in ['env','args','workingDir','resources','securityContext']:
    require(actual.get(key)==wanted.get(key),'runtime_container_configuration_'+key)
-  require(spec.get('automountServiceAccountToken') is False and spec['serviceAccountName']==want['spec']['serviceAccountName'] and spec.get('nodeSelector')==want['spec']['nodeSelector'] and spec.get('affinity')==want['spec'].get('affinity'),'runtime_namespace_identity_placement')
+  require(spec.get('automountServiceAccountToken') is False and spec['serviceAccountName']==want['spec']['serviceAccountName'] and spec.get('nodeSelector')==want['spec']['nodeSelector'],'runtime_namespace_identity_placement')
+  observed=next((d for d in snapshot['daemonsets']['items'] if d['metadata'].get('namespace')==environment and d['metadata']['name']==name),None)
+  runtime_affinity(pod,controllers[name],observed)
   require(pod.get('status',{}).get('phase')=='Running' and any(x['type']=='Ready' and x['status']=='True' for x in pod['status'].get('conditions',[])),'runtime_not_ready')
   require(spec.get('nodeName') in eligible and p.matches_node(want['spec'],nodes[spec['nodeName']]),'runtime_node_mismatch');counts[name]+=1;(agents if name=='catalog-collector' else appnodes).add(spec['nodeName'])
  require(agents==eligible and eligible and appnodes<=agents and counts['catalog-collector']==len(eligible),'collector_coverage')

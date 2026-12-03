@@ -17,11 +17,15 @@ def snapshot(env):
   nodes.append({'metadata':{'name':name,'labels':{'delivery-capacity':label,'kubernetes.io/os':'linux','kubernetes.io/arch':'amd64','iam.gke.io/gke-metadata-server-enabled':'true'}},'spec':{},'status':{'allocatable':{'cpu':'8','memory':'24Gi','pods':'110'},'conditions':[{'type':'Ready','status':'True'}]}})
  s={k:{'items':[]} for k in ['pods','deployments','daemonsets','services','endpoints','configmaps']};s['nodes']={'items':nodes}
  for raw in u.rendered(RECORD,REV,REFS,RELEASE,env):
-  d=copy.deepcopy(raw);d['metadata']['generation']=1
+  d=copy.deepcopy(raw);d['metadata'].update(generation=1,uid='uid-'+env+'-'+d['metadata']['name'])
   if d['kind'] in ['Deployment','DaemonSet']:
    names=[n['metadata']['name'] for n in nodes if u.matches_node(d['spec']['template']['spec'],n)]
    for index,name in enumerate(names if d['kind']=='DaemonSet' else names[:1]):
-    pod=copy.deepcopy(d['spec']['template']);pod['metadata'].update(namespace=env,name=d['metadata']['name']+'-'+str(index));pod['spec']['nodeName']=name;container=pod['spec']['containers'][0];pod['status']={'phase':'Running','conditions':[{'type':'Ready','status':'True'}],'containerStatuses':[{'name':container['name'],'ready':True,'imageID':container['image'],'restartCount':0}]};s['pods']['items'].append(pod)
+    pod=copy.deepcopy(d['spec']['template']);pod['metadata'].update(namespace=env,name=d['metadata']['name']+'-'+str(index));pod['spec']['nodeName']=name
+    if d['kind']=='DaemonSet':
+     pod['metadata']['ownerReferences']=[{'apiVersion':'apps/v1','kind':'DaemonSet','name':d['metadata']['name'],'uid':d['metadata']['uid'],'controller':True}]
+     pod['spec']['affinity']={'nodeAffinity':{'requiredDuringSchedulingIgnoredDuringExecution':{'nodeSelectorTerms':[{'matchFields':[{'key':'metadata.name','operator':'In','values':[name]}]}]}}}
+    container=pod['spec']['containers'][0];pod['status']={'phase':'Running','conditions':[{'type':'Ready','status':'True'}],'containerStatuses':[{'name':container['name'],'ready':True,'imageID':container['image'],'restartCount':0}]};s['pods']['items'].append(pod)
    d['status']={'observedGeneration':1,**({k:1 for k in ['replicas','updatedReplicas','readyReplicas','availableReplicas']} if d['kind']=='Deployment' else {k:len(names) for k in ['desiredNumberScheduled','updatedNumberScheduled','numberReady','numberAvailable']})};s['deployments' if d['kind']=='Deployment' else 'daemonsets']['items'].append(d)
   elif d['kind']=='Service':s['services']['items'].append(d)
   elif d['kind']=='ConfigMap':s['configmaps']['items'].append(d)
@@ -30,6 +34,21 @@ def snapshot(env):
  return s
 
 class RenderRuntime(unittest.TestCase):
+ def test_native_daemonset_affinity_rejects_placement_and_owner_drift(self):
+  for field in ['wrong_node','extra_term','preferred','missing','owner_uid','owner_kind','not_controller','template_affinity','template_selector','deployment_affinity']:
+   s=snapshot('dev');pod=next(x for x in s['pods']['items'] if x['metadata']['labels']['app']=='catalog-collector');ds=s['daemonsets']['items'][0]
+   if field=='wrong_node':pod['spec']['affinity']['nodeAffinity']['requiredDuringSchedulingIgnoredDuringExecution']['nodeSelectorTerms'][0]['matchFields'][0]['values']=['other-node']
+   elif field=='extra_term':pod['spec']['affinity']['nodeAffinity']['requiredDuringSchedulingIgnoredDuringExecution']['nodeSelectorTerms'].append({})
+   elif field=='preferred':pod['spec']['affinity']['nodeAffinity']['preferredDuringSchedulingIgnoredDuringExecution']=[]
+   elif field=='missing':pod['spec'].pop('affinity')
+   elif field=='owner_uid':pod['metadata']['ownerReferences'][0]['uid']='other-controller'
+   elif field=='owner_kind':pod['metadata']['ownerReferences'][0]['kind']='ReplicaSet'
+   elif field=='not_controller':pod['metadata']['ownerReferences'][0]['controller']=False
+   elif field=='template_affinity':ds['spec']['template']['spec']['affinity']={}
+   elif field=='template_selector':ds['spec']['template']['spec']['nodeSelector']={}
+   else:next(x for x in s['pods']['items'] if x['metadata']['labels']['app']=='frontend')['spec']['affinity']=copy.deepcopy(pod['spec']['affinity'])
+   with self.subTest(field=field),self.assertRaises(ValueError):a.runtime(s,RECORD,REV,REFS,'dev',RELEASE)
+
  def test_all_three_render_and_runtime_same_images(self):
   images=None
   for env in u.ENVS:
@@ -132,6 +151,22 @@ class Gates(unittest.TestCase):
   argv=['unified.py','prepare','--candidate','unused','--deployment-revision',REV,'--release',RELEASE,'--output-dir','unused']
   with patch.object(u.r,'read',side_effect=lambda path:RECORD if str(path)=='unused' else READ(path)),patch.object(u.base,'reviewed'),patch.object(u.r,'fetched',source),patch.object(u.r,'Cloud') as auth,patch.object(sys,'argv',argv),redirect_stdout(io.StringIO()):self.assertEqual(u.main(),3)
   auth.assert_not_called()
+ def test_validator_override_keeps_source_contracts_frozen_and_requires_reviewed_acceptance(self):
+  validator='e'*40
+  for drift in [None,'deploy/online-shop/unified-policy-v1.json','deploy/online-shop/unified-edge.py','unreviewed-acceptance']:
+   @contextmanager
+   def source(repository,revision):
+    def blob(name):
+     content=(ROOT/name).read_bytes().replace(b'\r\n',b'\n')
+     if revision==REV and (name=='deploy/online-shop/unified-acceptance.py' or name==drift):return b'deployed version'
+     if revision==validator and drift=='unreviewed-acceptance' and name=='deploy/online-shop/unified-acceptance.py':return b'not reviewed'
+     return content
+    yield Mock(blob=blob)
+   with self.subTest(drift=drift),patch.object(u.base,'reviewed') as frozen,patch.object(u.r,'fetched',source):
+    if drift is None:u.reviewed(RECORD,REV,validator)
+    else:
+     with self.assertRaisesRegex(ValueError,'unified_deployment_contract_changed|unreviewed_unified_files'):u.reviewed(RECORD,REV,validator)
+    frozen.assert_called_once_with(RECORD,REV,validator)
  def test_uncertain_request_is_lookup_only_and_native_stage_approval_is_never_performed(self):
   proof={'decision':'READY','workflow':'unified-v1','environment':'stage','release':RELEASE,'release_set_id':RECORD['release_set_id'],'risk_acceptance':{'object':{'sha256':'a'*64}},'valid_until':(datetime.now(timezone.utc)+timedelta(minutes=2)).isoformat()};row={'targetId':'stage','annotations':{u.PREFIX+'workflow':'unified-v1',u.PREFIX+'risk-sha256':'a'*64,u.PREFIX+'release-set-id':RECORD['release_set_id']},'state':'PENDING_APPROVAL','approvalState':'NEEDS_APPROVAL'};live=Mock();live.pages.return_value=[];live.get.side_effect=[OSError('unknown'),row]
   with tempfile.TemporaryDirectory() as directory,patch.object(u,'ROOT',Path(directory)):
