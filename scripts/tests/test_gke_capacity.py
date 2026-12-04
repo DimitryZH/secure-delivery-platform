@@ -68,18 +68,21 @@ resource "google_binary_authorization_policy" "application" {
         return subprocess.run(["terraform", "-chdir=" + str(cls.root), *args], env=cls.env,
                               capture_output=True, encoding="utf-8", errors="replace", timeout=90)
 
-    def plan(self, mode=None, separate=True, valid=True, promotion=False):
+    def plan(self, mode=None, separate=True, valid=True, promotion=False,
+             shop_machine=None, error="gke_capacity_mode"):
         values = {"project_id": "fixture-project", "deployment_operator_principal": "user:operator@example.test",
                   "gke_create_separate_default_pool": separate, "complete_promotion_enabled": promotion}
         if mode is not None:
             values["gke_capacity_mode"] = mode
+        if shop_machine is not None:
+            values["gke_shop_node_machine_type"] = shop_machine
         inputs = self.root / "inputs.tfvars.json"
         inputs.write_text(json.dumps(values), encoding="utf-8")
         result = self.run_tf("plan", "-refresh=false", "-input=false", "-no-color",
                              "-var-file=" + str(inputs), "-out=" + str(self.root / "fixture.tfplan"))
         if not valid:
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("gke_capacity_mode", result.stdout + result.stderr)
+            self.assertIn(error, result.stdout + result.stderr)
             return
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         result = self.run_tf("show", "-json", str(self.root / "fixture.tfplan"))
@@ -95,6 +98,37 @@ resource "google_binary_authorization_policy" "application" {
             self.assertEqual(after["upgrade_settings"][0]["max_surge"], 1)
             self.assertEqual(after["upgrade_settings"][0]["max_unavailable"], 0)
             self.assertEqual(after["node_config"][0]["workload_metadata_config"][0]["mode"], "GKE_METADATA")
+
+    def test_six_vcpu_profile_changes_only_workload_machine_type(self):
+        baseline = self.plan("running", promotion=True)
+        larger = self.plan("running", promotion=True, shop_machine="e2-custom-6-16384")
+        self.assertEqual(baseline.keys(), larger.keys())
+        for address in baseline:
+            before, after = baseline[address]["after"], larger[address]["after"]
+            if address == "google_container_node_pool.complete_shop":
+                self.assertEqual(before["node_config"][0]["machine_type"], "e2-standard-4")
+                self.assertEqual(after["node_config"][0]["machine_type"], "e2-custom-6-16384")
+                after["node_config"][0]["machine_type"] = "e2-standard-4"
+            self.assertEqual(before, after, address)
+
+    def test_six_vcpu_profile_still_pauses_all_pools(self):
+        running = self.plan("running", promotion=True, shop_machine="e2-custom-6-16384")
+        paused = self.plan("paused", promotion=True, shop_machine="e2-custom-6-16384")
+        for address in running:
+            before, after = running[address]["after"], paused[address]["after"]
+            if address.startswith("google_container_node_pool."):
+                self.assertEqual(before["node_count"], 1)
+                self.assertEqual(after["node_count"], 0)
+                after["node_count"] = 1
+            self.assertEqual(before, after, address)
+
+    def test_sizing_is_closed_and_requires_explicit_managed_pools(self):
+        for machine in ["e2-standard-8", "e2-custom-4-16384", "", "n2-standard-4"]:
+            with self.subTest(machine=machine):
+                self.plan("running", shop_machine=machine, valid=False,
+                          error="gke_shop_node_machine_type")
+        self.plan(separate=False, shop_machine="e2-custom-6-16384", valid=False,
+                  error="Six-vCPU workload capacity requires")
 
     def test_paused_changes_only_managed_pool_counts(self):
         running, paused = self.plan("running"), self.plan("paused")
