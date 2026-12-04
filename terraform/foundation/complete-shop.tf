@@ -13,7 +13,7 @@ resource "google_container_node_pool" "complete_shop" {
   }
 
   node_config {
-    machine_type    = "e2-standard-4"
+    machine_type    = var.gke_shop_node_machine_type
     disk_size_gb    = 50
     disk_type       = "pd-standard"
     service_account = google_service_account.node.email
@@ -33,6 +33,10 @@ resource "google_container_node_pool" "complete_shop" {
 
   lifecycle {
     prevent_destroy = true
+    precondition {
+      condition     = var.gke_shop_node_machine_type == "e2-standard-4" || (var.gke_create_separate_default_pool && var.gke_capacity_mode != null)
+      error_message = "Six-vCPU workload capacity requires separate pools and an explicit manual capacity mode."
+    }
   }
 }
 
