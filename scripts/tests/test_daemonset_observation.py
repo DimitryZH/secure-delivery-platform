@@ -12,7 +12,8 @@ spec.loader.exec_module(g)
 
 def baseline():
     ds = {'metadata': {'namespace': 'example', 'name': 'agent', 'uid': 'ds-uid',
-                      'resourceVersion': '100', 'generation': 1, 'labels': {'app': 'agent'}},
+                      'resourceVersion': '100', 'generation': 1, 'labels': {'app': 'agent'},
+                      'annotations': {g.TEMPLATE_GENERATION: '1'}},
           'spec': {'selector': {'matchLabels': {'app': 'agent'}},
                    'updateStrategy': {'type': 'RollingUpdate', 'rollingUpdate': {'maxSurge': 0, 'maxUnavailable': 1}},
                    'template': {'metadata': {'labels': {'app': 'agent'}}, 'spec': {
@@ -28,6 +29,7 @@ def baseline():
         pod['metadata'].update(namespace='example', name='agent-'+node, uid='pod-'+node,
             ownerReferences=[{'apiVersion':'apps/v1', 'kind':'DaemonSet', 'name':'agent', 'uid':'ds-uid', 'controller':True}])
         pod['metadata']['labels']['controller-revision-hash'] = 'original-hash'
+        pod['metadata']['labels'][g.POD_GENERATION] = '1'
         pod['spec'].update(nodeName=node, affinity={'nodeAffinity': {'requiredDuringSchedulingIgnoredDuringExecution': {
             'nodeSelectorTerms': [{'matchFields': [{'key':'metadata.name', 'operator':'In', 'values':[node]}]}]}}})
         pod['status'] = {'phase':'Running', 'conditions':[{'type':'Ready','status':'True'}],
@@ -41,6 +43,7 @@ def ondelete(ds, *, restored=False):
     result = copy.deepcopy(ds)
     result['metadata'].update(resourceVersion='200', generation=2)
     result['spec']['updateStrategy'] = {'type':'OnDelete'}
+    result['metadata']['annotations'][g.TEMPLATE_GENERATION] = '3' if restored else '2'
     if not restored:
         result['spec']['template']['spec']['affinity'] = {'nodeAffinity': {
             'requiredDuringSchedulingIgnoredDuringExecution': {'nodeSelectorTerms': [{
@@ -136,11 +139,12 @@ class Restoration(unittest.TestCase):
         self.intermediate = ondelete(self.original, restored=True)
         self.pods = copy.deepcopy(self.baseline_pods)
         self.pods[-1]['metadata'].update(uid='replacement-c', name='replacement-c')
+        self.pods[-1]['metadata']['labels'][g.POD_GENERATION] = '3'
 
     def restore(self, ds=None, pods=None):
         return g.restore_strategy_patch(self.original, self.intermediate if ds is None else ds,
             self.baseline_pods, self.pods if pods is None else pods,
-            retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'])
+            retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'], template_generation=3)
 
     def test_exact_template_and_three_updated_agents_required_before_rolling_strategy(self):
         for field in ['still_excluded','missing','unready','not_updated','wrong_revision','retained_uid','old_uid']:
@@ -164,9 +168,33 @@ class Restoration(unittest.TestCase):
         with self.assertRaises(ValueError):g.convergence(self.original,final,self.baseline_pods,self.pods)
         final['status']['observedGeneration'] = 3
         self.assertEqual(g.convergence(self.original,final,self.baseline_pods,self.pods,
-            retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'])['nodes'], ['node-a','node-b','node-c'])
+            retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'], template_generation=3)['nodes'], ['node-a','node-b','node-c'])
         final['spec']['template']['spec']['affinity'] = {}
         with self.assertRaises(ValueError):g.convergence(self.original,final,self.baseline_pods,self.pods)
+
+    def test_reused_hash_with_native_generation_metadata_is_not_a_deadlock(self):
+        self.assertEqual({p['metadata']['labels']['controller-revision-hash'] for p in self.pods}, {'original-hash'})
+        self.assertEqual([p['metadata']['labels'][g.POD_GENERATION] for p in self.pods], ['1','1','3'])
+        self.assertEqual(self.intermediate['metadata']['annotations'][g.TEMPLATE_GENERATION], '3')
+        self.assertEqual(self.restore()[-1]['value'], self.original['spec'])
+        # Only this explicitly expected native controller counter may differ.
+        with self.assertRaises(ValueError):g.restore_strategy_patch(self.original,self.intermediate,
+            self.baseline_pods,self.pods,retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'])
+
+    def test_generation_exception_does_not_allow_relabeling_or_unrelated_drift(self):
+        for field in ['copied_old_generation','wrong_generation','retained_generation','hash','other_label','annotation','counter','missing_hash']:
+            ds = copy.deepcopy(self.intermediate);pods = copy.deepcopy(self.pods);base = copy.deepcopy(self.baseline_pods)
+            if field == 'copied_old_generation':pods[-1]['metadata']['labels'][g.POD_GENERATION] = '1'
+            elif field == 'wrong_generation':pods[-1]['metadata']['labels'][g.POD_GENERATION] = '4'
+            elif field == 'retained_generation':pods[0]['metadata']['labels'][g.POD_GENERATION] = '3'
+            elif field == 'hash':pods[-1]['metadata']['labels']['controller-revision-hash'] = 'wrong'
+            elif field == 'other_label':pods[-1]['metadata']['labels']['new-label'] = 'wrong'
+            elif field == 'annotation':ds['metadata']['annotations']['release-identity'] = 'wrong'
+            elif field == 'counter':ds['metadata']['annotations'][g.TEMPLATE_GENERATION] = '4'
+            else:
+                for p in base + pods:p['metadata']['labels'].pop('controller-revision-hash')
+            with self.subTest(field=field), self.assertRaises(ValueError):g.restore_strategy_patch(
+                self.original,ds,base,pods,retained_nodes=['node-a','node-b'],replaced_nodes=['node-c'],template_generation=3)
 
 
 if __name__ == '__main__':
