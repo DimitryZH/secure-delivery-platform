@@ -357,3 +357,42 @@ output "shop_observability" {
     application_policy = try(google_monitoring_alert_policy.shop_frontend_errors[0].name, null)
   }
 }
+
+# Exporter diagnostics are independent of application traffic and image content.
+# Explicit opt-in keeps alert provisioning a separately reviewed infrastructure change.
+variable "shop_collector_export_alerting_enabled" {
+  type        = bool
+  default     = false
+  description = "Provision Collector export-failure notifications using existing Cloud Logging and the operator channel."
+}
+
+resource "google_monitoring_alert_policy" "shop_collector_export_failures" {
+  count                 = var.shop_observability_enabled && var.shop_collector_export_alerting_enabled ? 1 : 0
+  project               = var.project_id
+  display_name          = "Telemetry Collector export failure"
+  enabled               = var.shop_observability_schedule_enabled
+  combiner              = "OR"
+  severity              = "WARNING"
+  notification_channels = [google_monitoring_notification_channel.shop_operator[0].name]
+  user_labels           = { application = "online-shop", signal = "collector-export" }
+
+  conditions {
+    display_name = "Collector reported an export failure"
+    condition_matched_log {
+      filter = trimspace(templatefile("${path.module}/../../monitoring/online-shop/collector-export-failures.logging-filter.tftpl", {
+        project_id = var.project_id, cluster = var.gke_cluster_name, location = var.gke_location
+      }))
+      label_extractors = { environment = "EXTRACT(resource.labels.namespace_name)" }
+    }
+  }
+
+  alert_strategy {
+    notification_rate_limit { period = "300s" }
+    auto_close = "1800s"
+  }
+
+  documentation {
+    mime_type = "text/markdown"
+    content   = "Inspect the matched Collector log and surrounding records in the same environment. A final dropped_items count is Collector-reported discard, not proof of zero backend acceptance. Notifications are rate limited; inspect logs for the complete event history. Auto-close is not recovery proof. Follow https://github.com/DimitryZH/secure-delivery-platform/blob/main/monitoring/online-shop/incident-runbook.md ."
+  }
+}

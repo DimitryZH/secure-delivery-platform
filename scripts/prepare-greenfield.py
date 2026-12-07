@@ -50,8 +50,9 @@ def expected():
     result["terraform/foundation/greenfield-feature-selection.json"] = (
         json.dumps(features, sort_keys=True, indent=2) + "\n").encode()
     if features["observability"]:
-        name = "monitoring/online-shop/frontend-errors.promql.tftpl"
-        result[name] = (REPO / name).read_bytes()
+        for name in ["monitoring/online-shop/frontend-errors.promql.tftpl",
+                     "monitoring/online-shop/collector-export-failures.logging-filter.tftpl"]:
+            result[name] = (REPO / name).read_bytes()
     # Reuse the reviewed provider selections; init must use -lockfile=readonly.
     lock = (REPO / "terraform/foundation/.terraform.lock.hcl").read_text()
     blocks = re.findall(r'provider "registry.terraform.io/hashicorp/(google|kubernetes)" \{.*?^\}', lock, re.S | re.M)
