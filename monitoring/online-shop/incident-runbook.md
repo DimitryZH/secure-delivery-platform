@@ -144,3 +144,36 @@ The [recorded dev exercise](incident-acceptance.md) passed bounded failure/detec
 criteria with its documented limits. It does not authorize another injection. In particular, the
 historical frontend-alert PromQL reconstruction returned no data and is not a passed query check.
 [Microservices Workload Integration acceptance](../../docs/online-shop-acceptance.md) and platform v0.2.0 are complete; the [roadmap](../../docs/roadmap.md) defines subsequent work.
+
+## Collector export failures
+
+`shop_collector_export_alerting_enabled` is an explicit opt-in to one log-based
+alert using the existing operator channel. It covers DaemonSet agents and Redis
+metrics Collectors in Dev, Stage and Prod, scoped to the configured project,
+cluster and location. Provision it through the normal reviewed Terraform path;
+notifications follow `shop_observability_schedule_enabled`. The separate Telemetry
+policy leaves the three application-availability policies and their acceptance
+fingerprint unchanged. Existing checks and
+schedules are unchanged. No Collector rollout or additional sink is required.
+
+The filter matches exporter failure/rejection and metric-descriptor failure
+messages in console or JSON logs. It does not infer failure from stderr severity,
+startup warnings or stack frames. This is event detection, not a delivery SLO,
+queue-depth monitor or complete count of dropped items. Notifications are limited
+to one per five minutes; inspect the full log history for concurrent/repeated
+failures. A quiet or automatically closed incident does not prove recovery.
+
+Inspect signal, exporter, destination, timestamps and the final error. Separate
+Collector-reported `dropped_items` from acknowledged backend loss: a deadline or
+partial API response can leave remote acceptance uncertain. Check all Collector
+roles, restarts, resource pressure, current attributed metrics/logs/traces and
+application availability. Preserve historical failures after recovery.
+
+The googlecloud exporter has its own timeout and queue behavior; do not assume
+that a generic exporterhelper retry policy or persistent replay is enabled.
+Review the pinned exporter version and effective configuration before changing
+timeouts/retries. This alert changes neither export behavior nor acceptance
+requirements and does not recover discarded telemetry. Validate matched-log
+notification delivery separately after an authorized apply; an offline plan is
+not live alert acceptance. Absence of failures while workers are stopped is not
+telemetry health.

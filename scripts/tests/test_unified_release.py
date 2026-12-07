@@ -213,7 +213,7 @@ class Edge(unittest.TestCase):
   def pages(url,key):
    if key=='rrsets':return copy.deepcopy(records)
    if key=='uptimeCheckConfigs':return [{'name':'projects/sdp-gcp/uptimeCheckConfigs/'+name,'httpCheck':{'useSsl':True,'validateSsl':True},'monitoredResource':{'labels':{'host':u.w.ENDPOINT_HOST}}} for name in accepted['observed_checks']]
-   return [{'name':'policy-'+str(i),'displayName':'Online Shop policy '+str(i),'enabled':True} for i in range(3)]
+   return [{'name':'policy-'+str(i),'displayName':'Online Shop policy '+str(i),'enabled':True} for i in range(3)]+[{'name':'collector-export-policy','displayName':'Telemetry Collector export failure','enabled':True}]
   resources={}
   for desired in u.w.endpoint_resources(RECORD,REV):
    item=copy.deepcopy(desired);item['spec']=edge.edge_spec(desired);item['metadata'].update(generation=1,uid='fixed-'+desired['kind']+desired['metadata']['name']);types=['Accepted','Programmed'] if desired['kind']=='Gateway' else ['Accepted','ResolvedRefs'] if desired['kind']=='HTTPRoute' else ['Attached'];conditions=[{'type':kind,'status':'True',**({'observedGeneration':1} if desired['kind'] in ['Gateway','HTTPRoute'] else {})} for kind in types];item['status']={'parents':[{'conditions':conditions}]} if desired['kind']=='HTTPRoute' else {'conditions':conditions};resources[desired['kind']+'/'+desired['metadata']['name']]=item

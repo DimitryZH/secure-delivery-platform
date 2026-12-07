@@ -42,6 +42,10 @@ class GreenfieldRootsTests(unittest.TestCase):
                     self.assertEqual(path in files, selected)
                     if selected: self.assertEqual(files[path], (g.REPO / path).read_bytes())
                 self.assertEqual('variable "shop_edge_enforce_evaluated_rules"' in guard, not endpoint)
+                template = "monitoring/online-shop/collector-export-failures.logging-filter.tftpl"
+                self.assertEqual(template in files, observability)
+                if observability:
+                    self.assertEqual(files[template], (g.REPO / template).read_bytes())
                 self.assertEqual('variable "shop_observability_enabled"' in guard, not observability)
                 self.assertIn('greenfield_pool_creation', guard)
                 self.assertEqual('monitoring/online-shop/frontend-errors.promql.tftpl' in files, observability)
