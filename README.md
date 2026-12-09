@@ -76,10 +76,8 @@ by a successful native Cloud Deploy rollback, verified through native lineage, r
 trusted runtime and checkout acceptance. The recorded recovery deployment took **48.49 seconds**;
 this is not a measured outage duration.
 
-Technical execution is recorded; **v0.3.0 is not yet a published GitHub Release**.
-Documentation review and merge precede formal release publication. The rollback acceptance
-record identifies scope deviations, including intentional Dev suspension and the coupled
-startup/readiness fault, rather than treating all original criteria as complete.
+The rollback acceptance record identifies scope deviations, including intentional Dev suspension
+and the coupled startup/readiness fault, rather than treating all original criteria as complete.
 
 [Unified promotion acceptance](deploy/online-shop/unified-README.md) · [Native rollback acceptance](docs/native-rollback-acceptance.md) · [Deployment guide](deploy/online-shop/complete-README.md)
 
