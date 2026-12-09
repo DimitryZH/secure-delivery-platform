@@ -27,52 +27,95 @@ The platform combines **Cloud Build, Artifact Registry, Cloud KMS, Cloud Deploy,
 ## Trusted delivery
 
 ```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"htmlLabels": false, "nodeSpacing": 18, "rankSpacing": 24, "padding": 12, "useMaxWidth": true}, "themeVariables": {"fontSize": "14px"}}}%%
 flowchart TB
-    Source["Pinned source revision"] --> Build["Cloud Build: image build"]
-    Build --> Registry["Artifact Registry: immutable digest"]
-    Registry --> Verify["Independent verification"]
-    Verify --> Sign["Separate signer: Cloud KMS attestation"]
-    Sign --> Deploy["Cloud Deploy: protected release and render"]
-    Deploy --> Admission{"Binary Authorization"}
-    Admission -->|"Trusted digest"| GKE["GKE: target namespace"]
-    Admission -->|"Untrusted digest"| Blocked["Pod admission blocked"]
-    GKE --> Workload["Selected workload: Online Shop in dev"]
+    subgraph Supply["Build and independent verification"]
+        direction LR
+        Source["Pinned source"] --> Build["Cloud Build"]
+        Build --> Registry["Artifact Registry<br/>Immutable digest"]
+        Registry --> Verify["Independent<br/>verifier"]
+    end
+    subgraph Delivery["Separate signing and controlled deployment"]
+        direction LR
+        Sign["Separate signer<br/>Cloud KMS"] --> Deploy["Cloud Deploy"]
+        Deploy --> Admission{"Binary<br/>Authorization"}
+        Admission -->|Trusted| GKE["GKE<br/>Trusted workloads"]
+        Admission -->|Untrusted| Blocked["Admission<br/>rejected"]
+    end
+    Supply -->|Verified digest| Delivery
 ```
 
 Build, verification, signing and deployment are distinct stages. Cloud Deploy consumes existing trusted artifacts; it does not rebuild them during promotion. Preflight establishes deployment eligibility, while action authorization and target approval remain separate controls.
 
-## Delivery lifecycle foundation — v0.1.0
+## Release evolution
 
-The initial sample-service demonstrated the full **dev → stage → prod** controlled promotion path using the same verified and attested artifact, without rebuilding or replacing it.
+### v0.1.0 — Trusted Delivery Foundation
 
-![Historical sample-service controlled promotion across dev, stage and prod](docs/images/controlled-promotion/03-promotion-complete.png)
+Immutable artifacts, independent verification, separate KMS-backed signing, admission
+enforcement and controlled **Dev → Stage → Prod** promotion were demonstrated with the
+initial sample service. That workload is now retired; its evidence remains part of the
+platform's history.
 
-This recorded execution established the platform's promotion workflow. The sample-service is now retired; the screenshot preserves historical delivery evidence and does not describe the current Online Shop topology.
+[Published release](https://github.com/DimitryZH/secure-delivery-platform/releases/tag/v0.1.0) · [Historical validation](docs/historical/sample-service/README.md) · [Retirement scope](docs/sample-service-retirement.md)
 
-[Historical validation](docs/historical/sample-service/README.md) · [Retirement scope](docs/sample-service-retirement.md)
+### v0.2.0 — Microservices Integration
 
-## Microservices workload integration — v0.2.0
+**Online Shop** brought ten application services, ephemeral Redis and a separately trusted
+OpenTelemetry Collector to the delivery path. Recorded Dev acceptance covered HTTPS,
+Cloud Armor, attributed telemetry, checkout, incident workflows and manual stop/resume.
+The workload is adapted from [Google Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo)
+through [Application Modernization Lab](https://github.com/DimitryZH/application-modernization-lab).
 
-**Online Shop** exercises the platform with ten application services, ephemeral Redis and a separately trusted OpenTelemetry Collector. The application is adapted from [Google Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo) through [Application Modernization Lab](https://github.com/DimitryZH/application-modernization-lab).
+[Published release](https://github.com/DimitryZH/secure-delivery-platform/releases/tag/v0.2.0) · [Integration acceptance](docs/online-shop-acceptance.md) · [Service architecture](docs/architecture/online-shop.md) · [HTTPS endpoint](deploy/online-shop/endpoint-README.md)
 
-Recorded integration covers trusted artifacts, a protected 45-resource deployment to **dev**, HTTPS with Cloud Armor WAF enforcement, a bounded checkout journey, ten-service telemetry and incident detection/recovery. Manual node stop/resume restored workload placement and Collector coverage automatically. Online Shop stage/prod progression remains future work.
+### v0.3.0 — Verified Delivery & Recovery
 
-![Recorded successful Online Shop rollouts to dev in Cloud Deploy](docs/images/online-shop/cloud-deploy-rollouts.png)
+One trusted Online Shop release completed **Dev → Stage → Prod** promotion with unchanged
+image identities and controlled target approvals. A real failed Stage deployment was followed
+by a successful native Cloud Deploy rollback, verified through native lineage, restored
+trusted runtime and checkout acceptance. The recorded recovery deployment took **48.49 seconds**;
+this is not a measured outage duration.
 
-Cloud Deploy records successful Online Shop rollouts to dev. This evidence complements the earlier sample-service promotion path; it does not establish Online Shop promotion to stage or prod.
+Technical execution is recorded; **v0.3.0 is not yet a published GitHub Release**.
+Documentation review and merge precede formal release publication. The rollback acceptance
+record identifies scope deviations, including intentional Dev suspension and the coupled
+startup/readiness fault, rather than treating all original criteria as complete.
 
-[Service architecture and observability diagrams](docs/architecture/online-shop.md) · [Deployment guide](deploy/online-shop/complete-README.md) · [HTTPS endpoint](deploy/online-shop/endpoint-README.md) · [Incident and email evidence](monitoring/online-shop/incident-acceptance.md)
+[Unified promotion acceptance](deploy/online-shop/unified-README.md) · [Native rollback acceptance](docs/native-rollback-acceptance.md) · [Deployment guide](deploy/online-shop/complete-README.md)
 
-## Scope and operating state
+## Unified Online Shop delivery
 
-Worker nodes are currently paused; screenshots and acceptance records describe completed executions rather than live availability. The platform is a portfolio implementation, with the following boundaries:
+![Recorded successful unified Online Shop promotion across Dev, Stage and Prod](docs/images/controlled-promotion/unified-online-shop-promotion.jpg)
 
+Authentic Cloud Deploy baseline captured **8 December 2026**, showing the successful
+`dev-001`, `stage-001` and `prod-001` rollouts of `trail-supply-157-47e32630` from
+3 December. Open the image for full-size labels. This is historical deployment evidence,
+not a live availability indicator. The December 9 experiment intentionally suspended Dev;
+Stage and Prod recovery acceptance was verified separately.
 
-- Historical incident PromQL reconstruction returned no data; this is not interpreted as zero errors.
-- Redis and Collector buffers are ephemeral. HA, sustained-load reliability and executed release rollback are not claimed.
-- Namespace routing is not strong IAM/RBAC isolation. [Retained-project cold recovery](docs/cold-recovery-and-teardown.md#verified-retained-project-recovery) passed as a manual procedure; broader cloud-resource removal remains a separate decision.
+## Operational engineering
 
-See the [acceptance record](docs/online-shop-acceptance.md) for evidence and detailed limits.
+Real operation exposed scheduling constraints, memory growth, telemetry delivery limits and
+recovery-verification pitfalls. [Platform troubleshooting](docs/troubleshooting.md) explains
+how those findings were investigated and distinguishes verified resolutions, local mitigations
+and open reliability questions.
+
+## Scope and operating boundaries
+
+This is a portfolio engineering platform. Recorded acceptance describes bounded executions,
+not continuous availability or production readiness. At the latest recorded December 9
+checkpoint, Stage and Prod passed recovery acceptance; Dev application Deployments remained
+intentionally suspended. Current availability requires fresh checks.
+
+- Redis and Collector buffers are ephemeral; high availability and sustained-load reliability
+  are not established.
+- Recurring currency/payment OOM and intermittent Collector export reliability remain open.
+  Historical PromQL reconstruction limits and other qualified criteria are documented in
+  [integration acceptance](docs/online-shop-acceptance.md) and
+  [rollback acceptance](docs/native-rollback-acceptance.md).
+- Namespace routing is not strong IAM/RBAC isolation. [Retained-project cold recovery](docs/cold-recovery-and-teardown.md#verified-retained-project-recovery)
+  passed as a manual procedure; broader infrastructure disaster recovery is outside the
+  demonstrated application rollback scope.
 
 ## Repository structure
 
