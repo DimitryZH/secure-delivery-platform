@@ -122,11 +122,13 @@ original criterion is not demonstrated; this table does not close the issue or c
 | Dev and Prod remain unaffected | Deviated | Prod continuity PASS; Dev intentionally suspended under separate authorization. Full original criterion is unmet. |
 | Scoped synthetic data and temporary resources cleaned up | PASS | Exact owned Redis keys removed, forwards closed; unused rollback002 cancelled before execution. |
 | Historical releases, signatures, evidence and security preserved | PASS with limitation | No rebuild/retag/signature or security-policy weakening; retained immutable artifact checks and enforced admission. Historical OOM risk remains. |
-| Sanitized execution evidence and limitations documented | Qualified | This document and five selected images provide public evidence; final PR review and subsequent documentation stages remain. |
+| Sanitized execution evidence and limitations documented | Qualified | This document and five selected images provide public evidence; troubleshooting and README stages are complete. Final issue acceptance remains separate. |
 
 Deliverables covered here are native failure/recovery evidence, eligibility/authorization
-summary and runtime/checkout acceptance. Operator recovery instructions and operational lessons
-belong to the next documentation stage. Full telemetry acceptance and the original healthy-Dev
+summary and runtime/checkout acceptance. Operator recovery instructions remain in the
+[Operator Runbook](operator-runbook.md); operational lessons are documented in
+[Platform troubleshooting](troubleshooting.md), with the completed platform overview in the
+[README](../README.md). Full telemetry acceptance and the original healthy-Dev
 condition remain explicit gaps. Release publication and final issue acceptance require operator review.
 
 ## Selected Console evidence
