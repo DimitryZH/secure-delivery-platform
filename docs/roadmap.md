@@ -4,7 +4,7 @@
 
 Secure Delivery Platform provides a trusted software delivery path: immutable artifacts, independent verification, separate signing, enforced admission, controlled promotion and verified rollback. Google Cloud services support these outcomes within a focused, cost-aware learning platform.
 
-The core delivery foundation and Microservices Workload Integration are complete. The remaining plan covers infrastructure lifecycle and recovery alongside trusted release promotion and rollback. The final delivery milestone produces platform v0.3.0.
+The core delivery foundation and Microservices Workload Integration are complete. Unified Online Shop promotion and native Stage rollback have been demonstrated in bounded executions. These technical results support the platform v0.3.0 release checkpoint; formal release review and publication are separate from execution acceptance. Further infrastructure lifecycle and application-data recovery work remains independent.
 
 ## Current implementation and validation boundaries
 
@@ -12,7 +12,8 @@ The core delivery foundation and Microservices Workload Integration are complete
 - Microservices Workload Integration is complete and [platform v0.2.0](https://github.com/DimitryZH/secure-delivery-platform/releases/tag/v0.2.0) is published. [Recorded acceptance](online-shop-acceptance.md) covers the complete Online Shop in dev, HTTPS/WAF, attributed telemetry, synthetic/incident validation and manual stop/resume. 429 verification remains deferred; historical PromQL NO_DATA remains an accepted reconstruction limitation.
 - [Retained-project cold recovery](cold-recovery-and-teardown.md#verified-retained-project-recovery) is complete as a verified manual procedure. Persistent application-data recovery and repeatability of a subsequent lifecycle cycle remain future work.
 - Online Shop is the active workload. Sample-service is retired with no restoration or health gate; its [historical results](historical/sample-service/README.md) remain part of the platform's delivery history.
-- Recorded acceptance describes bounded executions, not continuous live health. Online Shop stage/prod promotion and an executed release rollback remain unproven. Stage/prod are learning-platform environments in a shared cluster, not production readiness, HA or independent failure domains.
+- [Unified Online Shop promotion](../deploy/online-shop/unified-README.md) accepted the same trusted release through Dev → Stage → Prod on December 3, 2026, without rebuilding or changing image identities. [Native Stage rollback acceptance](native-rollback-acceptance.md) records the December 9 failed update and successful recovery, with explicit Issue #162 qualifications and outstanding criteria.
+- Recorded acceptance describes bounded executions, not continuous live health. Dev applications were intentionally suspended for the rollback exercise; Prod remained unchanged and healthy. Stage/prod are learning-platform environments in a shared cluster, not production readiness, HA or independent failure domains.
 
 [Trusted Delivery](trusted-delivery.md), [Observability](observability.md), the [Operator Runbook](operator-runbook.md) and the [complete workload procedure](../deploy/online-shop/complete-README.md) define the implemented contracts and operating limits. Preflight evaluates fresh, independently reviewed, operator-supplied evidence; review, eligibility, action authorization, target approval and execution remain separate. READY establishes eligibility only.
 
@@ -29,7 +30,7 @@ The core delivery foundation and Microservices Workload Integration are complete
 | [MVP Release](#mvp-release) | Complete | v0.1.0 published |
 | [Microservices Workload Integration](#microservices-workload-integration) | Complete | v0.2.0 published |
 | [Infrastructure Lifecycle, Backup & Recovery](#infrastructure-lifecycle-backup--recovery) | Manual cold recovery complete; lifecycle/data work planned | Separate lifecycle completion |
-| [Trusted Release Promotion & Rollback](#trusted-release-promotion--rollback) | Planned | v0.3.0 |
+| [Trusted Release Promotion & Rollback](#trusted-release-promotion--rollback) | Technical demonstrations verified; acceptance qualifications retained | v0.3.0 release review and publication checkpoint |
 
 The future lifecycle and application-data backup/restore work is independent of the v0.3.0 release checkpoint.
 
@@ -287,7 +288,7 @@ A documented, repeatable lifecycle procedure and one verified application-data r
 
 ## Trusted Release Promotion & Rollback
 
-**Status:** Planned; final milestone of the core delivery path, packaged in platform v0.3.0.
+**Status:** Unified promotion and native Stage rollback verified; qualified and outstanding acceptance criteria remain explicit. Formal v0.3.0 release review and publication are separate completion gates.
 
 **Goal:** Complete the trusted delivery cycle for an updated application workload release and demonstrate controlled promotion and rollback.
 
@@ -301,7 +302,16 @@ A documented, repeatable lifecycle procedure and one verified application-data r
 
 ### Outcome and completion
 
-Sanitized acceptance evidence demonstrates that the updated trusted image set traverses all three environments without rebuild and that an eligible trusted release is restored after a failed update. Canonical documentation, operator entry points and remaining limitations agree with the accepted behavior. Final release review and publication of **platform v0.3.0** complete this milestone; sufficient accepted evidence can be reused for publication.
+The [unified promotion acceptance](../deploy/online-shop/unified-README.md) verifies Dev → Stage → Prod progression of one trusted image set without rebuild. The [native rollback acceptance](native-rollback-acceptance.md) verifies `stage-162-fail-002` FAILED followed by the correctly linked `stage-162-rollback-003` SUCCEEDED. The unused rollback002 was cancelled before deployment because it lacked the required native relationship. Recovery deployment took **48.49 seconds**; the approximately **5m28s** from failure to recovery completion is not measured downtime.
+
+Issue #162 is not an unconditional acceptance PASS:
+
+- Dev was intentionally suspended under separate authorization; Prod continuity passed, but the original healthy-Dev criterion was not met.
+- The fault changed startup and readiness probes together. Failed deployment and native recovery were demonstrated; an isolated readiness-only failure was not.
+- Candidate eligibility checks and independent rollback authorization are retained, but a consolidated deterministic READY result was not retained.
+- Restored trusted digests, Stage/Prod runtime, checkout, scoped synthetic cleanup and preserved security controls passed. Complete fresh backend telemetry attribution, public Dev HTTPS health and a measured 30-minute clean telemetry window were not demonstrated; historical application OOM instability remains unresolved.
+
+The acceptance document's criterion-by-criterion reconciliation remains authoritative, including its documentation-review qualifications. These bounded technical results do not close Issue #162 or establish every completion criterion below. Final release review and publication of **platform v0.3.0** are distinct from the demonstrated capabilities; publication alone does not resolve outstanding acceptance gaps.
 
 ---
 
