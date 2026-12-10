@@ -61,7 +61,7 @@ resource "google_container_node_pool" "existing_default" {
   }
 
   node_config {
-    machine_type    = var.gke_node_machine_type
+    machine_type    = coalesce(var.gke_default_pool_machine_type, var.gke_node_machine_type)
     service_account = google_service_account.node.email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
     workload_metadata_config {

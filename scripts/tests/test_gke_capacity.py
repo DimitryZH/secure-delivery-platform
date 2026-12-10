@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 REPO = Path(__file__).resolve().parents[2]
+OMITTED = object()
 
 
 class GkeCapacityTests(unittest.TestCase):
@@ -69,13 +70,18 @@ resource "google_binary_authorization_policy" "application" {
                               capture_output=True, encoding="utf-8", errors="replace", timeout=90)
 
     def plan(self, mode=None, separate=True, valid=True, promotion=False,
-             shop_machine=None, error="gke_capacity_mode"):
+             shop_machine=None, default_machine=OMITTED, cluster_machine=None,
+             error="gke_capacity_mode"):
         values = {"project_id": "fixture-project", "deployment_operator_principal": "user:operator@example.test",
                   "gke_create_separate_default_pool": separate, "complete_promotion_enabled": promotion}
         if mode is not None:
             values["gke_capacity_mode"] = mode
         if shop_machine is not None:
             values["gke_shop_node_machine_type"] = shop_machine
+        if default_machine is not OMITTED:
+            values["gke_default_pool_machine_type"] = default_machine
+        if cluster_machine is not None:
+            values["gke_node_machine_type"] = cluster_machine
         inputs = self.root / "inputs.tfvars.json"
         inputs.write_text(json.dumps(values), encoding="utf-8")
         result = self.run_tf("plan", "-refresh=false", "-input=false", "-no-color",
@@ -98,6 +104,37 @@ resource "google_binary_authorization_policy" "application" {
             self.assertEqual(after["upgrade_settings"][0]["max_surge"], 1)
             self.assertEqual(after["upgrade_settings"][0]["max_unavailable"], 0)
             self.assertEqual(after["node_config"][0]["workload_metadata_config"][0]["mode"], "GKE_METADATA")
+
+    def test_default_pool_override_changes_only_managed_default_pool(self):
+        for separate, mode in [(True, "running"), (True, "paused"), (False, None)]:
+            with self.subTest(separate=separate, mode=mode):
+                baseline = self.plan(mode, separate=separate, promotion=separate)
+                overridden = self.plan(mode, separate=separate, promotion=separate,
+                                       default_machine="e2-standard-4")
+                self.assertEqual(baseline.keys(), overridden.keys())
+                for address in baseline:
+                    before, after = baseline[address]["after"], overridden[address]["after"]
+                    if address == "google_container_node_pool.existing_default":
+                        self.assertEqual(before["node_config"][0]["machine_type"], "e2-standard-2")
+                        self.assertEqual(after["node_config"][0]["machine_type"], "e2-standard-4")
+                        after["node_config"][0]["machine_type"] = "e2-standard-2"
+                    self.assertEqual(before, after, address)
+
+    def test_omitted_and_null_default_pool_override_preserve_inherited_type(self):
+        for separate, inherited in [(True, "e2-standard-2"), (False, "e2-standard-8")]:
+            with self.subTest(separate=separate, inherited=inherited):
+                omitted = self.plan("running", separate=separate, cluster_machine=inherited)
+                explicit_null = self.plan("running", separate=separate, cluster_machine=inherited,
+                                          default_machine=None)
+                self.assertEqual(omitted, explicit_null)
+                for address in ["google_container_cluster.platform", "google_container_node_pool.existing_default"]:
+                    self.assertEqual(omitted[address]["after"]["node_config"][0]["machine_type"], inherited)
+
+    def test_default_pool_override_rejects_blank_values(self):
+        for value in ["", " ", "\t"]:
+            with self.subTest(value=value):
+                self.plan("running", default_machine=value, valid=False,
+                          error="gke_default_pool_machine_type")
 
     def test_six_vcpu_profile_changes_only_workload_machine_type(self):
         baseline = self.plan("running", promotion=True)
