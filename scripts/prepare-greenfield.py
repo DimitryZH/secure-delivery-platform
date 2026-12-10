@@ -123,6 +123,16 @@ def check_execution(name, environ=None):
         raise SystemExit("Require isolated root-specific TF_DATA_DIR and TF_WORKSPACE=default")
     # Operator identity is private input, never a tracked email literal.
     private = (ENV / "foundation.tfvars").read_text()
+    runtime = re.findall(r'^\s*platform_runtime_enabled\s*=([^\n]*)$', private, re.M)
+    runtime = [value.split("#", 1)[0].strip() for value in runtime]
+    if len(runtime) > 1 or any(value not in {"true", "false"} for value in runtime):
+        raise SystemExit("Require one unambiguous literal boolean runtime-presence selection")
+    if name == "kubernetes":
+        if runtime == ["false"]:
+            raise SystemExit("Retire namespaces while runtime is present; Kubernetes execution is unavailable during cold stop")
+        connection = json.loads((ENV / "kubernetes.tfvars.json").read_text(encoding="utf-8"))["cloud_connection"]
+        if not connection or not connection.get("endpoint") or not connection.get("cluster_ca_certificate"):
+            raise SystemExit("Require a fresh applied foundation Kubernetes connection before Kubernetes execution")
     operators = re.findall(r'^deployment_operator_principal\s*=\s*"user:([^"\s]+)"\s*$', private, re.M)
     if len(operators) != 1:
         raise SystemExit("Require one explicit human operator in approved private foundation inputs")

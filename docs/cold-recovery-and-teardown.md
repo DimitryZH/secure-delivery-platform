@@ -275,6 +275,44 @@ guarantee of future capacity or recovery time. Exact commands, identities, plans
 and evidence remain in the private sequential operator runbook. No incident
 exercise was repeated as part of this recovery.
 
+## Retained-foundation lifecycle controls
+
+The foundation now separates runtime presence (`platform_runtime_enabled`) from
+daily worker capacity. See the [configuration contract](../terraform/foundation/README.md#retained-foundation-cold-lifecycle).
+Existing configurations default to runtime present. Retained-foundation recovery
+reuses the existing backend, workspace, state ownership, registry and signing
+authority; it does not use the historical fresh-state/full-teardown strategy.
+
+Before a future Cold Stop, freeze builds/promotions, verify a current recovery kit
+and operator access, disable scheduled probes, and remove controller-managed edge
+dependencies while controllers still run. Retire Kubernetes-owned namespaces
+before the cluster. Verify asynchronous load-balancer/NEG/firewall cleanup before
+reviewing runtime retirement. Retain child DNS authorization and certificate
+configuration, protected delivery evidence, identities and trust associations.
+
+Canonical destruction protections intentionally block cold planning. Any temporary
+GKE protection transition, saved destructive plan and execution require separate
+scope review and authorization. Keep exact commands and evidence private. Do not
+remove trust/storage protections or bypass execution guards. An offline removal
+fixture establishes proposed scope, not live execution success.
+
+Cold Start must verify survivors and current state, recreate runtime with reviewed
+node/surge capacity, refresh the separate Kubernetes connection, and restore
+namespaces, controller-managed HTTPS/Armor attachments and monitoring in order.
+Preserve immutable digests and existing signature/note associations. Restore
+delivery through current eligibility/predecessor gates: a separately authorized
+Dev bootstrap may be required before unified Stage/Prod promotion. Do not restore
+Dev implicitly. Preserved historical release/rollout records are evidence, not a
+guarantee that those records can deploy again; use a separately reviewed eligible
+release when required. Recreating runtime does not reproduce original rollout IDs.
+
+After a partial failure, inspect state and outstanding operations, preserve the
+failure evidence and produce a fresh full plan before separately authorized
+continuation. Do not retry, roll back, import or edit state automatically. Require
+runtime, HTTPS/checkout, trusted identity, telemetry and clean infrastructure plans
+for acceptance. These controls have not yet executed a retained-foundation Cold
+Stop/Start; the November recovery verifies the earlier recovery mechanisms only.
+
 ## Review outcome
 
 The private report states what was actually saved and verified, exact kit location and

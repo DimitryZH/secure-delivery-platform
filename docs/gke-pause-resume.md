@@ -59,8 +59,8 @@ checks performed by the Terraform mode validation.
    refresh and locking. Never target individual pools or bypass drift checks.
 4. Review the plan's `variables.gke_capacity_mode.value` and every resource change.
    From the running baseline, expect exactly two in-place updates, only
-   `node_count: 1 -> 0`, at `google_container_node_pool.existing_default` and
-   `google_container_node_pool.complete_shop`. Expect zero creates, deletes,
+   `node_count: 1 -> 0`, at `google_container_node_pool.existing_default[0]` and
+   `google_container_node_pool.complete_shop[0]`. Expect zero creates, deletes,
    replacements or imports. With the promotion opt-in already applied, expect a
    third count-only update at `google_container_node_pool.complete_internal[0]`.
    Stop for any other change.

@@ -17,6 +17,7 @@ resource "google_project_service" "shop_edge" {
 }
 
 resource "google_compute_global_address" "shop_edge" {
+  count        = var.platform_runtime_enabled ? 1 : 0
   project      = var.project_id
   name         = "shop-dev-edge"
   address_type = "EXTERNAL"
@@ -50,12 +51,13 @@ resource "google_dns_record_set" "shop_certificate" {
 }
 
 resource "google_dns_record_set" "shop_address" {
+  count        = var.platform_runtime_enabled ? 1 : 0
   project      = var.project_id
   managed_zone = google_dns_managed_zone.shop_edge.name
   name         = "${local.shop_hostname}."
   type         = "A"
   ttl          = 300
-  rrdatas      = [google_compute_global_address.shop_edge.address]
+  rrdatas      = [google_compute_global_address.shop_edge[0].address]
 }
 
 resource "google_certificate_manager_certificate" "shop_edge" {
@@ -83,6 +85,7 @@ resource "google_certificate_manager_certificate_map_entry" "shop_edge" {
 }
 
 resource "google_compute_security_policy" "shop_edge" {
+  count       = var.platform_runtime_enabled ? 1 : 0
   project     = var.project_id
   name        = "shop-dev-edge"
   type        = "CLOUD_ARMOR"
@@ -137,12 +140,12 @@ output "shop_edge_operator" {
   description = "Public child-zone delegation only; not parent DNS automation."
   value = {
     hostname                 = local.shop_hostname
-    address                  = google_compute_global_address.shop_edge.address
+    address                  = try(google_compute_global_address.shop_edge[0].address, null)
     delegated_zone           = google_dns_managed_zone.shop_edge.dns_name
     name_servers             = google_dns_managed_zone.shop_edge.name_servers
     certificate              = google_certificate_manager_certificate.shop_edge.id
     certificate_map          = google_certificate_manager_certificate_map.shop_edge.name
-    security_policy          = google_compute_security_policy.shop_edge.name
+    security_policy          = try(google_compute_security_policy.shop_edge[0].name, null)
     evaluated_rules_enforced = var.shop_edge_enforce_evaluated_rules
   }
 }
@@ -152,4 +155,19 @@ resource "google_compute_ssl_policy" "shop_edge" {
   profile         = "MODERN"
   min_tls_version = "TLS_1_2"
   depends_on      = [google_project_service.shop_edge]
+}
+
+moved {
+  from = google_compute_global_address.shop_edge
+  to   = google_compute_global_address.shop_edge[0]
+}
+
+moved {
+  from = google_dns_record_set.shop_address
+  to   = google_dns_record_set.shop_address[0]
+}
+
+moved {
+  from = google_compute_security_policy.shop_edge
+  to   = google_compute_security_policy.shop_edge[0]
 }

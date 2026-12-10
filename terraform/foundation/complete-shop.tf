@@ -1,9 +1,10 @@
 # #100 proposal only. Apply requires review of the full saved plan and separate
 # authorization. Preserve both shared node pools and the selected capacity mode.
 resource "google_container_node_pool" "complete_shop" {
+  count      = var.platform_runtime_enabled ? 1 : 0
   project    = var.project_id
   location   = var.gke_location
-  cluster    = google_container_cluster.platform.name
+  cluster    = google_container_cluster.platform[0].name
   name       = "shop-dev-capacity"
   node_count = local.gke_managed_pool_node_count
 
@@ -38,6 +39,11 @@ resource "google_container_node_pool" "complete_shop" {
       error_message = "Six-vCPU workload capacity requires separate pools and an explicit manual capacity mode."
     }
   }
+}
+
+moved {
+  from = google_container_node_pool.complete_shop
+  to   = google_container_node_pool.complete_shop[0]
 }
 
 # The original catalog-only exclusion remains unchanged. These nine services

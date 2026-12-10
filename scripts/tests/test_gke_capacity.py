@@ -48,6 +48,7 @@ provider "google" {
   iam_custom_endpoint = "http://127.0.0.1:9/"
   binary_authorization_custom_endpoint = "http://127.0.0.1:9/"
 }
+variable "shop_observability_schedule_enabled" { default = false }
 resource "google_service_account" "node" { account_id = "fixture-node" }
 resource "google_project_service" "required" {
   for_each = toset([])
@@ -60,6 +61,8 @@ resource "google_binary_authorization_policy" "application" {
   }
 }
 ''', encoding="utf-8")
+        guard = re.search(r'output "gke_cluster_name" \{.*?^\}', (source / "outputs.tf").read_text(), re.M | re.S).group(0)
+        (cls.root / "guard.tf").write_text(guard, encoding="utf-8")
         result = cls.run_tf("init", "-backend=false", "-input=false", "-lockfile=readonly", "-plugin-dir=" + str(cache))
         if result.returncode:
             raise AssertionError(result.stdout + result.stderr)
@@ -70,10 +73,13 @@ resource "google_binary_authorization_policy" "application" {
                               capture_output=True, encoding="utf-8", errors="replace", timeout=90)
 
     def plan(self, mode=None, separate=True, valid=True, promotion=False,
-             shop_machine=None, default_machine=OMITTED, cluster_machine=None,
+             shop_machine=None, default_machine=OMITTED, cluster_machine=None, runtime=OMITTED, schedule=False,
              error="gke_capacity_mode"):
         values = {"project_id": "fixture-project", "deployment_operator_principal": "user:operator@example.test",
                   "gke_create_separate_default_pool": separate, "complete_promotion_enabled": promotion}
+        values["shop_observability_schedule_enabled"] = schedule
+        if runtime is not OMITTED:
+            values["platform_runtime_enabled"] = runtime
         if mode is not None:
             values["gke_capacity_mode"] = mode
         if shop_machine is not None:
@@ -96,10 +102,48 @@ resource "google_binary_authorization_policy" "application" {
         plan = json.loads(result.stdout)
         return {x["address"]: x["change"] for x in plan["resource_changes"]}
 
+    def test_cold_stop_presence_and_invalid_combinations(self):
+        cold = self.plan("paused", runtime=False, promotion=True)
+        self.assertFalse(any(a.startswith("google_container_") for a in cold))
+        for kwargs in [dict(mode="running"), dict(mode=None), dict(mode="paused", separate=False),
+                       dict(mode="paused", schedule=True)]:
+            with self.subTest(kwargs=kwargs):
+                self.plan(runtime=False, valid=False, error="Cold stop requires", **kwargs)
+
+    def test_runtime_switch_default_preserves_daily_capacity(self):
+        for mode in ["running", "paused"]:
+            with self.subTest(mode=mode):
+                self.assertEqual(self.plan(mode, promotion=True),
+                                 self.plan(mode, promotion=True, runtime=True))
+
+    def test_runtime_switch_cannot_destroy_protected_gke_resources(self):
+        running = self.plan("running", promotion=True)
+        schemas = json.loads(self.run_tf("providers", "schema", "-json").stdout)
+        schemas = schemas["provider_schemas"]["registry.terraform.io/hashicorp/google"]["resource_schemas"]
+        state = self.root / "terraform.tfstate"
+        try:
+            for address, change in running.items():
+                if not address.startswith("google_container_"):
+                    continue
+                resource_type, name = address.removesuffix("[0]").split(".")
+                # Synthetic local fixture state only; never apply or contact GCP.
+                attributes = dict(change["after"], id="fixture-resource")
+                state.write_text(json.dumps({"version": 4, "serial": 1,
+                    "lineage": "8d022e2e-3ab1-4cc9-8ba4-30fb041174c5", "outputs": {},
+                    "resources": [{"mode": "managed", "type": resource_type, "name": name,
+                        "provider": 'provider["registry.terraform.io/hashicorp/google"]',
+                        "instances": [{"index_key": 0, "schema_version": schemas[resource_type]["version"],
+                                       "attributes": attributes}]}]}), encoding="utf-8")
+                with self.subTest(address=address):
+                    self.plan("paused", runtime=False, promotion=True, valid=False,
+                              error="lifecycle.prevent_destroy")
+        finally:
+            state.unlink(missing_ok=True)
+
     def test_running(self):
         changes = self.plan("running")
         for pool in ["existing_default", "complete_shop"]:
-            after = changes["google_container_node_pool." + pool]["after"]
+            after = changes["google_container_node_pool." + pool + "[0]"]["after"]
             self.assertEqual(after["node_count"], 1)
             self.assertEqual(after["upgrade_settings"][0]["max_surge"], 1)
             self.assertEqual(after["upgrade_settings"][0]["max_unavailable"], 0)
@@ -114,7 +158,7 @@ resource "google_binary_authorization_policy" "application" {
                 self.assertEqual(baseline.keys(), overridden.keys())
                 for address in baseline:
                     before, after = baseline[address]["after"], overridden[address]["after"]
-                    if address == "google_container_node_pool.existing_default":
+                    if address == "google_container_node_pool.existing_default[0]":
                         self.assertEqual(before["node_config"][0]["machine_type"], "e2-standard-2")
                         self.assertEqual(after["node_config"][0]["machine_type"], "e2-standard-4")
                         after["node_config"][0]["machine_type"] = "e2-standard-2"
@@ -127,7 +171,7 @@ resource "google_binary_authorization_policy" "application" {
                 explicit_null = self.plan("running", separate=separate, cluster_machine=inherited,
                                           default_machine=None)
                 self.assertEqual(omitted, explicit_null)
-                for address in ["google_container_cluster.platform", "google_container_node_pool.existing_default"]:
+                for address in ["google_container_cluster.platform[0]", "google_container_node_pool.existing_default[0]"]:
                     self.assertEqual(omitted[address]["after"]["node_config"][0]["machine_type"], inherited)
 
     def test_default_pool_override_rejects_blank_values(self):
@@ -142,7 +186,7 @@ resource "google_binary_authorization_policy" "application" {
         self.assertEqual(baseline.keys(), larger.keys())
         for address in baseline:
             before, after = baseline[address]["after"], larger[address]["after"]
-            if address == "google_container_node_pool.complete_shop":
+            if address == "google_container_node_pool.complete_shop[0]":
                 self.assertEqual(before["node_config"][0]["machine_type"], "e2-standard-4")
                 self.assertEqual(after["node_config"][0]["machine_type"], "e2-custom-6-16384")
                 after["node_config"][0]["machine_type"] = "e2-standard-4"
@@ -177,7 +221,7 @@ resource "google_binary_authorization_policy" "application" {
                 self.assertEqual(after["node_count"], 0)
                 before = dict(before, node_count=0)
             self.assertEqual(before, after, address)
-        self.assertEqual(paused["google_container_cluster.platform"]["after"]["initial_node_count"], 1)
+        self.assertEqual(paused["google_container_cluster.platform[0]"]["after"]["initial_node_count"], 1)
 
     def test_invalid_modes(self):
         for value in ["stop", "", "PAUSED"]:
@@ -191,11 +235,11 @@ resource "google_binary_authorization_policy" "application" {
         for mode in [None, "running"]:
             with self.subTest(mode=mode):
                 changes = self.plan(mode, separate=False)
-                default = changes["google_container_node_pool.existing_default"]
+                default = changes["google_container_node_pool.existing_default[0]"]
                 self.assertIsNone(default["after"].get("node_count"))
                 self.assertTrue(default["after_unknown"]["node_count"])
-                self.assertEqual(changes["google_container_node_pool.complete_shop"]["after"]["node_count"], 1)
-                self.assertFalse(changes["google_container_cluster.platform"]["after"]["remove_default_node_pool"])
+                self.assertEqual(changes["google_container_node_pool.complete_shop[0]"]["after"]["node_count"], 1)
+                self.assertFalse(changes["google_container_cluster.platform[0]"]["after"]["remove_default_node_pool"])
 
     def test_historical_pause_is_rejected(self):
         self.plan("paused", separate=False, valid=False)

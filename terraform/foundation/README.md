@@ -63,4 +63,54 @@ Ownership and ordering:
 
 For greenfield pools, the temporary cluster-created pool is removed before the separately managed default pool is created. Historical adoption remains in the combined root; do not apply that import to a nonexistent pool. The singleton Binary Authorization import is retained: after separately authorized API enablement, confirm the project policy exists before planning its import. If absent, review creation semantics rather than deleting the import automatically.
 
-Other prerequisites include state-bucket name availability, API/quota/IAM review, node/surge capacity and the retained shared GitHub connection/repository. That connection is not created by this Terraform. Offline validation is not a live readiness check. Separate persistent/runtime lifecycle management remains future work; controller-owned Gateway/load-balancer resources must be removed before cluster teardown.
+Other prerequisites include state-bucket name availability, API/quota/IAM review, node/surge capacity and the retained shared GitHub connection/repository. That connection is not created by this Terraform. Offline validation is not a live readiness check.
+
+## Retained-foundation cold lifecycle
+
+`platform_runtime_enabled` defaults to `true` for existing environments. It controls
+runtime presence independently of `gke_capacity_mode`:
+
+| Runtime enabled | Capacity mode | Desired state |
+| --- | --- | --- |
+| `true` | `running` | Cluster and separately managed pools present with workers |
+| `true` | `paused` | Cluster and pools present with zero workers |
+| `false` | `paused` | Runtime absent; approved foundation retained |
+
+Cold absence requires separate-pool ownership, explicit paused capacity and
+`shop_observability_schedule_enabled=false`. Historical combined-root cold stop is
+unsupported. Keep existing promotion/ownership opt-ins and machine types unchanged.
+Do not turn off endpoint/observability composition to simulate cold stop: those
+features also own retained resources.
+
+The switch conditionally removes the cluster, its pools, the application address/A
+record, Cloud Armor policy and executable synthetic resources with their local
+invocation bindings. Scheduled checks and their alerts disappear; retained
+application/Collector alert configurations are disabled. It retains registry,
+signing/trust resources, delivery targets/history, identities/IAM, storage, DNS
+authorization/CNAME, certificate/map and SSL policy. Controller-owned Gateway,
+HTTPRoute, load balancer, NEG and firewall resources remain controller-owned.
+
+Six declarative moves preserve existing singleton addresses as index `[0]`; the
+already indexed internal pool does not move. Review a fresh full plan before any
+execution. The Cloud Deploy target uses the configured cluster URI even while the
+cluster is absent, with creation ordering retained. A reused URI does not establish
+that an old rollout can deploy to a newly created cluster.
+
+Cluster name/location remain configured identities. `kubernetes_connection` becomes
+null (and disappears from Terraform state outputs) while runtime is absent; edge
+address/security-policy output fields become null. Retire namespaces through the
+separate Kubernetes root while the cluster/controllers are reachable. Its execution
+guard rejects cold absence or an empty connection. After recreation, transport a
+fresh applied foundation connection privately before using that root; the guard
+checks presence, not endpoint freshness or live reachability.
+
+The switch grants no destruction authority. Canonical `prevent_destroy`, existing
+GKE deletion-protection configuration and execution guards remain unchanged. Cold
+planning against protected live resources is intentionally blocked. A future
+destructive transition needs separately approved controller cleanup, exact removal
+scope and a temporary reviewed change limited to retiring GKE protections; restore
+canonical protections afterward. Never relax signing, trust, storage or IAM
+protections. Offline fixtures do not authorize a destructive apply.
+
+See [cold recovery safety boundaries](../../docs/cold-recovery-and-teardown.md#retained-foundation-lifecycle-controls)
+for the remaining execution prerequisites.

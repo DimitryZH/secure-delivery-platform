@@ -17,10 +17,10 @@ locals {
 # One shared internal demonstration node; do not replace/resize the accepted Dev
 # pool. The existing manual capacity mode pauses/resumes this pool as well.
 resource "google_container_node_pool" "complete_internal" {
-  count      = var.complete_promotion_enabled ? 1 : 0
+  count      = var.complete_promotion_enabled && var.platform_runtime_enabled ? 1 : 0
   project    = var.project_id
   location   = var.gke_location
-  cluster    = google_container_cluster.platform.name
+  cluster    = google_container_cluster.platform[0].name
   name       = "shop-internal-capacity"
   node_count = local.gke_managed_pool_node_count
   upgrade_settings {

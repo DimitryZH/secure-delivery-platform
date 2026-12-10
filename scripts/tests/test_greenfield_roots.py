@@ -146,4 +146,36 @@ class GreenfieldRootsTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
 
+    def test_kubernetes_guard_requires_runtime_and_connection(self):
+        adc_dir = g.ENV / "isolated-sdk"
+        adc_dir.mkdir()
+        (adc_dir / "application_default_credentials.json").write_text("not-read")
+        (g.ENV / "execution-settings.private.json").write_text(json.dumps({
+            "version": 1, "sdk_config_directory": str(adc_dir)}), encoding="utf-8")
+        private = g.ENV / "foundation.tfvars"
+        operator = 'deployment_operator_principal = "user:operator@example.test"\n'
+        connection = g.ENV / "kubernetes.tfvars.json"
+        connection.write_text(json.dumps({"cloud_connection": {
+            "endpoint": "fixture", "cluster_ca_certificate": "fixture"}}))
+        g.materialize()
+        e = {"TF_DATA_DIR": str(g.ENV / "tfdata/kubernetes"), "TF_WORKSPACE": "default",
+             "GOOGLE_APPLICATION_CREDENTIALS": str(adc_dir / "application_default_credentials.json"),
+             "CLOUDSDK_CONFIG": str(adc_dir), "CLOUDSDK_CORE_ACCOUNT": "operator@example.test",
+             "CLOUDSDK_CORE_PROJECT": "sdp-gcp"}
+        for selection in ["", "platform_runtime_enabled = true\n"]:
+            private.write_text(operator + selection)
+            g.check_execution("kubernetes", e)
+        private.write_text(operator + "  platform_runtime_enabled = false # reviewed cold stop\n")
+        with self.assertRaisesRegex(SystemExit, "Retire namespaces while runtime is present"):
+            g.check_execution("kubernetes", e)
+        for selection in ["null", '"false"', "true\nplatform_runtime_enabled = false"]:
+            private.write_text(operator + "platform_runtime_enabled = " + selection + "\n")
+            with self.assertRaisesRegex(SystemExit, "unambiguous literal boolean"):
+                g.check_execution("kubernetes", e)
+        private.write_text(operator)
+        for value in [None, {}, {"endpoint": "fixture"}]:
+            connection.write_text(json.dumps({"cloud_connection": value}))
+            with self.assertRaisesRegex(SystemExit, "fresh applied foundation Kubernetes connection"):
+                g.check_execution("kubernetes", e)
+
 if __name__ == "__main__": unittest.main()

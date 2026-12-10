@@ -37,7 +37,7 @@ variable "shop_synthetic_source_zip" {
 }
 
 locals {
-  shop_monitor_schedule = var.shop_observability_enabled && var.shop_observability_schedule_enabled
+  shop_monitor_schedule = var.platform_runtime_enabled && var.shop_observability_enabled && var.shop_observability_schedule_enabled
   shop_synthetic_sha    = var.shop_synthetic_source_zip == null ? "unpackaged" : filesha256(var.shop_synthetic_source_zip)
   shop_monitor_labels   = { application = "online-shop", environment = "dev", issue = "115" }
 }
@@ -171,7 +171,7 @@ resource "google_artifact_registry_repository_iam_member" "shop_synthetic_build_
 }
 
 resource "google_cloudfunctions2_function" "shop_synthetic" {
-  count       = var.shop_observability_enabled ? 1 : 0
+  count       = var.shop_observability_enabled && var.platform_runtime_enabled ? 1 : 0
   project     = var.project_id
   location    = var.region
   name        = "shop-dev-browse"
@@ -219,7 +219,7 @@ resource "google_cloudfunctions2_function" "shop_synthetic" {
 }
 
 resource "google_cloud_run_v2_service_iam_member" "shop_synthetic_invoker" {
-  count    = var.shop_observability_enabled ? 1 : 0
+  count    = var.shop_observability_enabled && var.platform_runtime_enabled ? 1 : 0
   project  = var.project_id
   location = var.region
   name     = google_cloudfunctions2_function.shop_synthetic[0].name
@@ -228,7 +228,7 @@ resource "google_cloud_run_v2_service_iam_member" "shop_synthetic_invoker" {
 }
 
 resource "google_cloudfunctions2_function_iam_member" "shop_synthetic_metadata" {
-  count          = var.shop_observability_enabled ? 1 : 0
+  count          = var.shop_observability_enabled && var.platform_runtime_enabled ? 1 : 0
   project        = var.project_id
   location       = var.region
   cloud_function = google_cloudfunctions2_function.shop_synthetic[0].name
@@ -327,7 +327,7 @@ resource "google_monitoring_alert_policy" "shop_frontend_errors" {
   count                 = var.shop_observability_enabled ? 1 : 0
   project               = var.project_id
   display_name          = "Online Shop dev observed frontend server error"
-  enabled               = var.shop_observability_schedule_enabled
+  enabled               = local.shop_monitor_schedule
   combiner              = "OR"
   notification_channels = [google_monitoring_notification_channel.shop_operator[0].name]
   severity              = "WARNING"
@@ -370,7 +370,7 @@ resource "google_monitoring_alert_policy" "shop_collector_export_failures" {
   count                 = var.shop_observability_enabled && var.shop_collector_export_alerting_enabled ? 1 : 0
   project               = var.project_id
   display_name          = "Telemetry Collector export failure"
-  enabled               = var.shop_observability_schedule_enabled
+  enabled               = local.shop_monitor_schedule
   combiner              = "OR"
   severity              = "WARNING"
   notification_channels = [google_monitoring_notification_channel.shop_operator[0].name]
