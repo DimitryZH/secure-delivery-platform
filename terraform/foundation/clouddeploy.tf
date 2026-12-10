@@ -62,7 +62,8 @@ resource "google_clouddeploy_target" "environment" {
   require_approval = each.value != "dev"
 
   gke {
-    cluster = google_container_cluster.platform.id
+    # Preserve target identity/history while the same named cluster is absent.
+    cluster = "projects/${var.project_id}/locations/${var.gke_location}/clusters/${var.gke_cluster_name}"
   }
 
   execution_configs {
@@ -72,6 +73,7 @@ resource "google_clouddeploy_target" "environment" {
   }
 
   depends_on = [
+    google_container_cluster.platform,
     google_project_service.clouddeploy,
     google_project_iam_member.deploy_clouddeploy_job_runner,
     google_project_iam_member.deploy_gke_developer,

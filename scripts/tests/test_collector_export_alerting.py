@@ -27,7 +27,8 @@ class CollectorExportAlertingTests(unittest.TestCase):
         text = (ROOT / "terraform/foundation/shop-observability.tf").read_text()
         selection = re.search(r'^variable "shop_collector_export_alerting_enabled" \{.*?^\}', text, re.M | re.S).group()
         policy = re.search(r'^resource "google_monitoring_alert_policy" "shop_collector_export_failures" \{.*?^\}', text, re.M | re.S).group()
-        (cls.root / "alert.tf").write_text(selection + "\n" + policy)
+        schedule = re.search(r'^\s*shop_monitor_schedule\s*=.*$', text, re.M).group().strip()
+        (cls.root / "alert.tf").write_text(selection + "\n" + policy + "\nlocals {\n" + schedule + "\n}\n")
         template = Path("monitoring/online-shop/collector-export-failures.logging-filter.tftpl")
         (cls.directory / template).parent.mkdir(parents=True)
         shutil.copyfile(ROOT / template, cls.directory / template)
@@ -47,6 +48,7 @@ variable "gke_cluster_name" { default = "fixture-cluster" }
 variable "gke_location" { default = "fixture-zone" }
 variable "shop_observability_enabled" { default = true }
 variable "shop_observability_schedule_enabled" { default = true }
+variable "platform_runtime_enabled" { default = true }
 resource "google_monitoring_notification_channel" "shop_operator" {
   count = var.shop_observability_enabled ? 1 : 0
   display_name = "fixture"
@@ -114,6 +116,11 @@ resource "google_monitoring_notification_channel" "shop_operator" {
 
     def test_schedule_gate_preserves_explicit_notification_activation(self):
         changes = self.plan("shop_collector_export_alerting_enabled=true", "shop_observability_schedule_enabled=false")
+        self.assertFalse(self.alert(changes)[0]["change"]["after"]["enabled"])
+
+    def test_cold_runtime_retains_but_disables_notification_policy(self):
+        changes = self.plan("shop_collector_export_alerting_enabled=true", "platform_runtime_enabled=false")
+        self.assertEqual(len(self.alert(changes)), 1)
         self.assertFalse(self.alert(changes)[0]["change"]["after"]["enabled"])
 
 if __name__ == "__main__":

@@ -1,4 +1,15 @@
+moved {
+  from = google_container_cluster.platform
+  to   = google_container_cluster.platform[0]
+}
+
+moved {
+  from = google_container_node_pool.existing_default
+  to   = google_container_node_pool.existing_default[0]
+}
+
 resource "google_container_cluster" "platform" {
+  count    = var.platform_runtime_enabled ? 1 : 0
   project  = var.project_id
   name     = var.gke_cluster_name
   location = var.gke_location
@@ -49,9 +60,10 @@ resource "google_container_cluster" "platform" {
 }
 
 resource "google_container_node_pool" "existing_default" {
+  count      = var.platform_runtime_enabled ? 1 : 0
   project    = var.project_id
   location   = var.gke_location
-  cluster    = google_container_cluster.platform.name
+  cluster    = google_container_cluster.platform[0].name
   name       = "default-pool"
   node_count = var.gke_create_separate_default_pool ? local.gke_managed_pool_node_count : null
 

@@ -1,3 +1,10 @@
+variable "platform_runtime_enabled" {
+  description = "Keep runtime present independently of daily capacity. False selects a reviewed retained-foundation cold stop; destruction protections still block deletion."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "gke_capacity_mode" {
   description = "Explicit managed-pool capacity: running (one node per pool) or paused (zero). Null preserves historical adoption only; separate-pool roots require an explicit mode in private inputs."
   type        = string

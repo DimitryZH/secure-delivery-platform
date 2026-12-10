@@ -15,12 +15,20 @@ output "artifact_registry_image_prefix" {
 
 output "gke_cluster_name" {
   description = "Name of the MVP GKE cluster."
-  value       = google_container_cluster.platform.name
+  value       = var.gke_cluster_name
+
+  precondition {
+    condition = var.platform_runtime_enabled || (
+      var.gke_create_separate_default_pool && var.gke_capacity_mode == "paused" &&
+      !var.shop_observability_schedule_enabled
+    )
+    error_message = "Cold stop requires separate pools, explicit paused capacity and synthetic scheduling disabled; historical combined-root cold stop is unsupported."
+  }
 }
 
 output "gke_cluster_location" {
   description = "Location of the MVP GKE cluster."
-  value       = google_container_cluster.platform.location
+  value       = var.gke_location
 }
 
 output "environment_namespaces" {
@@ -51,10 +59,10 @@ output "reviewer_service_account_email" {
 output "kubernetes_connection" {
   description = "Explicit input for the separately owned greenfield Kubernetes root; keep output transport private."
   sensitive   = true
-  value = {
+  value = var.platform_runtime_enabled ? {
     project_id             = var.project_id
-    endpoint               = google_container_cluster.platform.endpoint
-    cluster_ca_certificate = google_container_cluster.platform.master_auth[0].cluster_ca_certificate
+    endpoint               = google_container_cluster.platform[0].endpoint
+    cluster_ca_certificate = google_container_cluster.platform[0].master_auth[0].cluster_ca_certificate
     environment_namespaces = sort(tolist(var.environment_namespaces))
-  }
+  } : null
 }
