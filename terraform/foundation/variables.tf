@@ -90,6 +90,18 @@ variable "gke_node_machine_type" {
   default     = "e2-standard-2"
 }
 
+variable "gke_default_pool_machine_type" {
+  description = "Machine type for the separately managed default pool; null preserves the cluster create-time type."
+  type        = string
+  default     = null
+  nullable    = true
+
+  validation {
+    condition     = var.gke_default_pool_machine_type == null ? true : length(trimspace(var.gke_default_pool_machine_type)) > 0
+    error_message = "gke_default_pool_machine_type must be null or a non-empty machine type."
+  }
+}
+
 variable "environment_namespaces" {
   description = "Kubernetes namespaces used to model MVP environment progression."
   type        = set(string)
